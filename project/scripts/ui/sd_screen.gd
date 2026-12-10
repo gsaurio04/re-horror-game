@@ -1,0 +1,210 @@
+class_name SDScreen
+extends Control
+## Base de todas las pantallas de San Dimas.
+## Dibuja sobre un lienzo de diseño de 680x400 y lo escala a la ventana,
+## manteniendo la proporción. Las pantallas hijas solo sobrescriben _paint().
+
+const DESIGN := Vector2(680, 400)
+const A_L := 0
+const A_C := 1
+const A_R := 2
+
+# Paleta
+const C_DEEP := Color("#05080b")
+const C_BG := Color("#0a0f14")
+const C_PANEL := Color("#0e161d")
+const C_LINE := Color("#2a3a34")
+const C_TEXT := Color("#d9d2c0")
+const C_HI := Color("#efe8d6")
+const C_SOFT := Color("#9aa59f")
+const C_MUTED := Color("#6f7c76")
+const C_RED := Color("#b83a30")
+const C_RED_D := Color("#8a2b25")
+const C_AMBER := Color("#c9a24a")
+const C_GREEN := Color("#5fa35f")
+const C_PAPER := Color("#d8cfa8")
+const C_INK := Color("#2b2318")
+
+var font_mono: Font
+var font_serif: Font
+var selected: int = 0
+var menu_count: int = 0
+var _sc: float = 1.0
+var _off: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	var mono := SystemFont.new()
+	mono.font_names = PackedStringArray(["Consolas", "Courier New", "DejaVu Sans Mono", "Liberation Mono", "monospace"])
+	font_mono = mono
+	var serif := SystemFont.new()
+	serif.font_names = PackedStringArray(["Georgia", "Times New Roman", "DejaVu Serif", "Liberation Serif", "serif"])
+	font_serif = serif
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	focus_mode = Control.FOCUS_ALL
+	resized.connect(queue_redraw)
+	_setup()
+	grab_focus()
+	queue_redraw()
+
+
+# ---- Para sobrescribir en cada pantalla ----
+func _setup() -> void:
+	pass
+
+
+func _paint() -> void:
+	pass
+
+
+func _on_move(_dx: int, dy: int) -> void:
+	if menu_count > 0 and dy != 0:
+		selected = posmod(selected + dy, menu_count)
+
+
+func _on_accept() -> void:
+	pass
+
+
+# ---- Motor de dibujo ----
+func _draw() -> void:
+	_sc = minf(size.x / DESIGN.x, size.y / DESIGN.y)
+	_off = (size - DESIGN * _sc) * 0.5
+	draw_rect(Rect2(Vector2.ZERO, size), C_DEEP)
+	_apply()
+	_paint()
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _apply() -> void:
+	draw_set_transform(_off, 0.0, Vector2(_sc, _sc))
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_accept"):
+		_on_accept()
+	elif event.is_action_pressed("ui_left"):
+		_on_move(-1, 0)
+	elif event.is_action_pressed("ui_right"):
+		_on_move(1, 0)
+	elif event.is_action_pressed("ui_up"):
+		_on_move(0, -1)
+	elif event.is_action_pressed("ui_down"):
+		_on_move(0, 1)
+	else:
+		return
+	accept_event()
+	queue_redraw()
+
+
+# ---- Utilidades de dibujo (coordenadas de diseño 680x400) ----
+func ca(c: Color, a: float) -> Color:
+	return Color(c.r, c.g, c.b, a)
+
+
+func _pts(a: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(0, a.size() - 1, 2):
+		out.append(Vector2(a[i], a[i + 1]))
+	return out
+
+
+func d_rect(x: float, y: float, w: float, h: float, c: Color) -> void:
+	draw_rect(Rect2(x, y, w, h), c)
+
+
+func d_frame(x: float, y: float, w: float, h: float, c: Color, wd: float = 1.0) -> void:
+	draw_rect(Rect2(x, y, w, h), c, false, wd)
+
+
+func d_poly(a: Array, c: Color) -> void:
+	draw_colored_polygon(_pts(a), c)
+
+
+func d_poly_outline(a: Array, c: Color, wd: float = 1.0) -> void:
+	var p := _pts(a)
+	p.append(p[0])
+	draw_polyline(p, c, wd, true)
+
+
+func d_polyline(a: Array, c: Color, wd: float = 1.0) -> void:
+	draw_polyline(_pts(a), c, wd, true)
+
+
+func d_line(x1: float, y1: float, x2: float, y2: float, c: Color, wd: float = 1.0) -> void:
+	draw_line(Vector2(x1, y1), Vector2(x2, y2), c, wd, true)
+
+
+func d_disc(x: float, y: float, r: float, c: Color) -> void:
+	draw_circle(Vector2(x, y), r, c)
+
+
+func d_ring(x: float, y: float, r: float, c: Color, wd: float = 1.0) -> void:
+	draw_arc(Vector2(x, y), r, 0.0, TAU, 40, c, wd, true)
+
+
+func d_ellipse(cx: float, cy: float, rx: float, ry: float, c: Color) -> void:
+	var p := PackedVector2Array()
+	for i in 32:
+		var a: float = TAU * i / 32.0
+		p.append(Vector2(cx + cos(a) * rx, cy + sin(a) * ry))
+	draw_colored_polygon(p, c)
+
+
+func d_dashed_frame(x: float, y: float, w: float, h: float, c: Color, wd: float = 1.0, dash: float = 5.0) -> void:
+	draw_dashed_line(Vector2(x, y), Vector2(x + w, y), c, wd, dash)
+	draw_dashed_line(Vector2(x + w, y), Vector2(x + w, y + h), c, wd, dash)
+	draw_dashed_line(Vector2(x + w, y + h), Vector2(x, y + h), c, wd, dash)
+	draw_dashed_line(Vector2(x, y + h), Vector2(x, y), c, wd, dash)
+
+
+func _text_width(s: String, fs: int, f: Font, spacing: float) -> float:
+	if spacing == 0.0:
+		return f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / _sc
+	var w: float = 0.0
+	for i in s.length():
+		w += f.get_string_size(s[i], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / _sc + spacing
+	return w - spacing
+
+
+## Texto nítido: se dibuja al tamaño real de pantalla, no escalado.
+func d_text(s: String, x: float, y: float, font_size: float, c: Color, align: int = A_L, serif: bool = false, spacing: float = 0.0) -> void:
+	if s == "":
+		return
+	var f: Font = font_serif if serif else font_mono
+	var fs: int = maxi(1, int(round(font_size * _sc)))
+	var w: float = _text_width(s, fs, f, spacing)
+	var ox: float = x
+	if align == A_C:
+		ox = x - w * 0.5
+	elif align == A_R:
+		ox = x - w
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if spacing == 0.0:
+		draw_string(f, Vector2(ox, y) * _sc + _off, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
+	else:
+		var cx: float = ox
+		for i in s.length():
+			var ch: String = s[i]
+			draw_string(f, Vector2(cx, y) * _sc + _off, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
+			cx += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x / _sc + spacing
+	_apply()
+
+
+## Título con el efecto de "impresión corrida" (copia roja desplazada).
+func d_title(s: String, x: float, y: float, font_size: float, c: Color = C_TEXT, align: int = A_L, spacing: float = 2.0) -> void:
+	d_text(s, x + 1.5, y + 1.5, font_size, ca(C_RED_D, 0.6), align, true, spacing)
+	d_text(s, x, y, font_size, c, align, true, spacing)
+
+
+## Lista vertical numerada con la opción seleccionada resaltada.
+func d_menu(items: Array, x: float, y0: float, step: float, band_w: float, label_size: float = 16.0, band_h: float = 28.0) -> void:
+	for i in items.size():
+		var y: float = y0 + i * step
+		var sel: bool = (i == selected)
+		if sel:
+			d_rect(x, y, band_w, band_h, ca(C_RED_D, 0.3))
+			d_rect(x, y, 3, band_h, C_RED)
+		var base: float = y + band_h * 0.5 + 6.0
+		d_text("%02d" % (i + 1), x + 14, base - 1, 12, C_RED if sel else C_MUTED)
+		d_text(items[i], x + 44, base, label_size, C_HI if sel else C_SOFT)
