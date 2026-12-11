@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#0a0f14"/>
+<text x="41.5" y="57.5" style="fill:#8a2b25;opacity:0.6;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Guardar partida</text>
+<text x="40" y="56" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Guardar partida</text>
+<rect x="40" y="66" width="600" height="1.5" fill="#8a2b25"/>
+<rect x="40" y="86" width="424" height="80" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+
+<rect x="52" y="94" width="128" height="64" rx="4" fill="#2a2e31" stroke="#4a5258" stroke-width="1"/>
+<rect x="62" y="100" width="108" height="24" fill="#d8cfa8"/>
+<text x="116" y="116" text-anchor="middle" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Cinta 01</text>
+<rect x="86" y="130" width="60" height="16" fill="#0a0e10" stroke="#4a5258" stroke-width="1"/>
+<circle cx="100" cy="138" r="5" fill="#1a1d20" stroke="#8a9a94" stroke-width="1"/>
+<circle cx="132" cy="138" r="5" fill="#1a1d20" stroke="#8a9a94" stroke-width="1"/>
+<text x="200" y="112" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Cinta 01 · Vestíbulo</text>
+<text x="200" y="132" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">00:35:10 · 12/10/1994</text>
+<text x="200" y="152" style="fill:#5fa35f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Bien</text>
+<rect x="40" y="176" width="424" height="80" fill="#8a2b25" opacity="0.3"/>
+<rect x="40" y="176" width="3" height="80" fill="#b83a30"/>
+
+<rect x="52" y="184" width="128" height="64" rx="4" fill="#2a2e31" stroke="#8a9a94" stroke-width="1"/>
+<rect x="62" y="190" width="108" height="24" fill="#d8cfa8"/>
+<text x="116" y="206" text-anchor="middle" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Cinta 02</text>
+<rect x="86" y="220" width="60" height="16" fill="#0a0e10" stroke="#8a9a94" stroke-width="1"/>
+<circle cx="100" cy="228" r="5" fill="#1a1d20" stroke="#d9d2c0" stroke-width="1"/>
+<circle cx="132" cy="228" r="5" fill="#1a1d20" stroke="#d9d2c0" stroke-width="1"/>
+<text x="200" y="202" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Cinta 02 · Ala Médica</text>
+<text x="200" y="222" style="fill:#b8a99a;font-family:'DejaVu Sans Mono', monospace;font-size:12px">01:42:18 · 14/10/1994</text>
+<text x="200" y="242" style="fill:#c9a24a;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Precaución</text>
+<text x="450" y="242" text-anchor="end" style="fill:#d9a59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Sobrescribir</text>
+<rect x="40" y="266" width="424" height="80" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<rect x="52" y="274" width="128" height="64" rx="4" fill="#202427" stroke="#3a4248" stroke-width="1"/>
+<rect x="62" y="280" width="108" height="24" fill="#2e3236"/>
+<rect x="86" y="310" width="60" height="16" fill="#0a0e10" stroke="#3a4248" stroke-width="1"/>
+<circle cx="100" cy="318" r="5" fill="#1a1d20" stroke="#4a5258" stroke-width="1"/>
+<circle cx="132" cy="318" r="5" fill="#1a1d20" stroke="#4a5258" stroke-width="1"/>
+<text x="200" y="302" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Cinta 03 · Vacía</text>
+<text x="200" y="322" style="fill:#5a6a64;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Sin grabación</text>
+<rect x="480" y="86" width="160" height="260" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<text x="494" y="110" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Cintas disponibles</text>
+<text x="494" y="152" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:40px">3</text>
+<text x="494" y="174" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Grabar usa 1 cinta.</text>
+<rect x="494" y="190" width="132" height="0.5" fill="#2a3a34"/>
+<text x="494" y="212" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Elena grabó</text>
+<text x="494" y="236" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">«No sé cuánto</text>
+<text x="494" y="254" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">tiempo me queda.</text>
+<text x="494" y="272" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Que alguien termine</text>
+<text x="494" y="290" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">lo que yo no pude.»</text>
+<text x="40" y="384" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Enter: grabar (usa 1 cinta) · Esc: cancelar</text>
+</svg>

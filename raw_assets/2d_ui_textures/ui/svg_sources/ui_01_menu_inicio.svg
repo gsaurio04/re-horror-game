@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#0a0f14"/>
+<rect x="0" y="190" width="680" height="210" fill="#0e161d"/>
+<circle cx="560" cy="70" r="70" fill="#9fb8c8" opacity="0.04"/>
+<circle cx="560" cy="70" r="48" fill="#9fb8c8" opacity="0.07"/>
+<circle cx="560" cy="70" r="26" fill="#d5e3ee"/>
+<circle cx="330" cy="40" r="1.2" fill="#cfe0ee" opacity="0.5"/>
+<circle cx="400" cy="70" r="1.2" fill="#cfe0ee" opacity="0.4"/>
+<circle cx="640" cy="30" r="1.2" fill="#cfe0ee" opacity="0.5"/>
+<circle cx="470" cy="28" r="1" fill="#cfe0ee" opacity="0.4"/>
+<circle cx="620" cy="110" r="1" fill="#cfe0ee" opacity="0.4"/>
+<path d="M280 260 L340 215 L400 245 L470 190 L560 235 L640 200 L680 220 V340 H280 Z" fill="#0b1218"/>
+<polygon points="296,335 310,272 324,335" fill="#04070a"/>
+<polygon points="318,335 334,255 350,335" fill="#04070a"/>
+<polygon points="344,335 356,285 368,335" fill="#04070a"/>
+<rect x="400" y="200" width="220" height="130" fill="#04070a"/>
+<rect x="335" y="240" width="70" height="90" fill="#04070a"/>
+<rect x="615" y="235" width="65" height="95" fill="#04070a"/>
+<rect x="485" y="150" width="50" height="55" fill="#04070a"/>
+<polygon points="395,200 430,178 590,178 625,200" fill="#04070a"/>
+<polygon points="480,150 510,112 540,150" fill="#04070a"/>
+<polygon points="330,240 345,225 395,225 410,240" fill="#04070a"/>
+<polygon points="610,235 625,220 680,220 680,235" fill="#04070a"/>
+<rect x="560" y="160" width="10" height="22" fill="#04070a"/>
+<path d="M510 112 V96" stroke="#04070a" stroke-width="2" fill="none"/>
+<path d="M418 215h7v11h-7z M444 215h7v11h-7z M470 215h7v11h-7z M540 215h7v11h-7z M566 215h7v11h-7z M592 215h7v11h-7z M418 252h7v11h-7z M444 252h7v11h-7z M470 252h7v11h-7z M540 252h7v11h-7z M566 252h7v11h-7z M592 252h7v11h-7z M350 258h6v10h-6z M372 258h6v10h-6z M632 252h6v10h-6z M656 252h6v10h-6z M505 165h8v12h-8z" fill="#0c1218"/>
+<rect x="444" y="215" width="7" height="11" fill="#d4a84a" opacity="0.85"/>
+<rect x="566" y="252" width="7" height="11" fill="#d4a84a" opacity="0.6"/>
+<rect x="505" y="165" width="8" height="12" fill="#d4a84a" opacity="0.35"/>
+<rect x="500" y="296" width="20" height="34" fill="#0c1218"/>
+<polygon points="0,345 680,335 680,400 0,400" fill="#04070a"/>
+<ellipse cx="450" cy="318" rx="240" ry="18" fill="#9fb8c8" opacity="0.10"/>
+<ellipse cx="560" cy="336" rx="200" ry="14" fill="#9fb8c8" opacity="0.12"/>
+<ellipse cx="360" cy="340" rx="180" ry="12" fill="#9fb8c8" opacity="0.10"/>
+<ellipse cx="120" cy="372" rx="200" ry="16" fill="#9fb8c8" opacity="0.07"/>
+<rect x="0" y="0" width="320" height="400" fill="#05080b" opacity="0.18"/>
+<rect x="0" y="0" width="250" height="400" fill="#05080b" opacity="0.18"/>
+<rect x="0" y="0" width="180" height="400" fill="#05080b" opacity="0.18"/>
+<text x="48" y="32" style="fill:#8a2b25;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Laboratorios Aurora · Confidencial</text>
+<text x="49.5" y="105.5" style="fill:#8a2b25;opacity:0.6;font-family:'DejaVu Serif', serif;font-size:52px;letter-spacing:2px">San Dimas</text>
+<text x="48" y="104" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:52px;letter-spacing:2px">San Dimas</text>
+<text x="50" y="128" style="fill:#8a9a94;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Sanatorio y balneario · 1994</text>
+<rect x="48" y="140" width="200" height="1.5" fill="#8a2b25"/>
+<rect x="40" y="166" width="214" height="28" fill="#8a2b25" opacity="0.3"/>
+<rect x="40" y="166" width="3" height="28" fill="#b83a30"/>
+<text x="54" y="185" style="fill:#b83a30;font-family:'DejaVu Sans Mono', monospace;font-size:12px">01</text>
+<text x="84" y="186" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Nueva partida</text>
+<text x="54" y="215" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">02</text>
+<text x="84" y="216" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Continuar</text>
+<text x="54" y="245" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">03</text>
+<text x="84" y="246" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Cargar partida</text>
+<text x="54" y="275" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">04</text>
+<text x="84" y="276" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Opciones</text>
+<text x="54" y="305" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">05</text>
+<text x="84" y="306" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Extras</text>
+<text x="54" y="335" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">06</text>
+<text x="84" y="336" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:16px">Salir</text>
+<text x="48" y="384" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Flechas: mover · Enter: seleccionar</text>
+<text x="632" y="384" text-anchor="end" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">v0.1.0 · Prototipo</text>
+</svg>

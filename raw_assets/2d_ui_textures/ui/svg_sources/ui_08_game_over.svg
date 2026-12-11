@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#060809"/>
+<rect x="10" y="10" width="660" height="380" fill="none" stroke="#5a1410" stroke-width="20" opacity="0.18"/>
+<rect x="24" y="24" width="632" height="352" fill="none" stroke="#5a1410" stroke-width="16" opacity="0.18"/>
+<text x="343" y="103" text-anchor="middle" style="fill:#5a1410;font-family:'DejaVu Serif', serif;font-size:54px;letter-spacing:2px">Has muerto</text>
+<text x="340" y="100" text-anchor="middle" style="fill:#b83a30;font-family:'DejaVu Serif', serif;font-size:54px;letter-spacing:2px">Has muerto</text>
+<text x="340" y="126" text-anchor="middle" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Causa: El Celador · Ala Médica</text>
+<text x="340" y="158" text-anchor="middle" style="fill:#b8a99a;font-family:'DejaVu Sans Mono', monospace;font-size:13px">«Todavía queda cinta. Inténtalo otra vez.»</text>
+<line x1="314" y1="204" x2="366" y2="204" stroke="#4a5258" stroke-width="2"/>
+<circle cx="300" cy="204" r="16" fill="#0a0e10" stroke="#6f7c76" stroke-width="1.5"/>
+<circle cx="380" cy="204" r="16" fill="#0a0e10" stroke="#6f7c76" stroke-width="1.5"/>
+<path d="M300 190 V218 M288 197 L312 211 M288 211 L312 197" stroke="#6f7c76" stroke-width="1" fill="none"/>
+<path d="M380 190 V218 M368 197 L392 211 M368 211 L392 197" stroke="#6f7c76" stroke-width="1" fill="none"/>
+<polygon points="244,204 258,197 258,211" fill="#b83a30"/>
+<polygon points="230,204 244,197 244,211" fill="#b83a30"/>
+<rect x="240" y="236" width="200" height="3" fill="#2a3a34"/>
+<rect x="240" y="236" width="120" height="3" fill="#b83a30"/>
+<text x="340" y="258" text-anchor="middle" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Rebobinando cinta 02</text>
+<rect x="190" y="278" width="300" height="26" fill="#8a2b25" opacity="0.3"/>
+<rect x="190" y="278" width="3" height="26" fill="#b83a30"/>
+<text x="340" y="296" text-anchor="middle" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Reintentar desde el guardado</text>
+<text x="340" y="326" text-anchor="middle" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Cargar partida</text>
+<text x="340" y="356" text-anchor="middle" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Menú principal</text>
+<text x="340" y="384" text-anchor="middle" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Enter: seleccionar</text>
+</svg>

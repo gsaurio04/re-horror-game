@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#0a0f14"/>
+<text x="41.5" y="53.5" style="fill:#8a2b25;opacity:0.6;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Mapa</text>
+<text x="40" y="52" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Mapa</text>
+<text x="200" y="50" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Planta baja</text>
+<rect x="200" y="56" width="86" height="1.5" fill="#b83a30"/>
+<text x="310" y="50" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Subsuelo</text>
+<rect x="40" y="70" width="430" height="290" fill="#0c141a" stroke="#2a3a34" stroke-width="1"/>
+<rect x="215" y="90" width="90" height="140" fill="#162630" stroke="#b83a30" stroke-width="2"/>
+<text x="260" y="140" text-anchor="middle" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Ala Médica</text>
+<rect x="315" y="90" width="110" height="60" fill="#2a1614" stroke="#b83a30" stroke-width="1"/>
+<text x="370" y="124" text-anchor="middle" style="fill:#d9a59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Enfermería</text>
+<rect x="315" y="160" width="110" height="70" fill="none" stroke="#5a6a64" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="370" y="199" text-anchor="middle" style="fill:#5a6a64;font-family:'DejaVu Sans Mono', monospace;font-size:12px">?</text>
+<rect x="170" y="240" width="180" height="90" fill="#1c2e3a" stroke="#8a9a94" stroke-width="1"/>
+<text x="260" y="288" text-anchor="middle" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Vestíbulo</text>
+<rect x="60" y="240" width="100" height="90" fill="#2a1614" stroke="#b83a30" stroke-width="1"/>
+<text x="110" y="288" text-anchor="middle" style="fill:#d9a59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Biblioteca</text>
+<rect x="360" y="240" width="90" height="90" fill="none" stroke="#5a6a64" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="405" y="288" text-anchor="middle" style="fill:#5a6a64;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Jardín</text>
+<rect x="250" y="228" width="20" height="14" fill="#8a9a94"/>
+<rect x="159" y="275" width="12" height="20" fill="#b83a30"/>
+<rect x="349" y="275" width="12" height="20" fill="#3a4650"/>
+<rect x="304" y="105" width="12" height="20" fill="#b83a30"/>
+<rect x="304" y="185" width="12" height="20" fill="#3a4650"/>
+<rect x="245" y="328" width="30" height="6" fill="#d9d2c0"/>
+<text x="260" y="350" text-anchor="middle" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Entrada</text>
+<circle cx="190" cy="314" r="4" fill="#5fa35f"/>
+<polygon points="260,184 251,204 269,204" fill="#d9d2c0" stroke="#b83a30" stroke-width="1.5"/>
+<polygon points="450,108 446,122 454,122" fill="#8a9a94"/>
+<text x="450" y="100" text-anchor="middle" style="fill:#8a9a94;font-family:'DejaVu Sans Mono', monospace;font-size:11px">N</text>
+<rect x="490" y="70" width="150" height="290" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<rect x="502" y="90" width="14" height="14" fill="#1c2e3a" stroke="#8a9a94" stroke-width="1"/>
+<text x="526" y="101" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Explorada</text>
+<circle cx="509" cy="124" r="5" fill="#5fa35f"/>
+<text x="526" y="128" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Con objetos</text>
+<rect x="502" y="144" width="14" height="14" fill="#b83a30"/>
+<text x="526" y="155" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Puerta cerrada</text>
+<rect x="502" y="172" width="14" height="14" fill="none" stroke="#5a6a64" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="526" y="183" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Sin explorar</text>
+<polygon points="509,198 502,212 516,212" fill="#d9d2c0" stroke="#b83a30" stroke-width="1.5"/>
+<text x="526" y="209" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Estás aquí</text>
+<rect x="502" y="232" width="126" height="0.5" fill="#2a3a34"/>
+<text x="502" y="254" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Celador</text>
+<text x="502" y="272" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Sin rastro</text>
+<text x="502" y="302" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Objetivo</text>
+<text x="502" y="320" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Llave de</text>
+<text x="502" y="336" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Biblioteca</text>
+<text x="40" y="384" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Q/E: cambiar planta · Esc: volver</text>
+</svg>

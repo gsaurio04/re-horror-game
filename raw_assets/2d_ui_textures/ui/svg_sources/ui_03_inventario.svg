@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#0a0f14"/>
+<text x="41.5" y="57.5" style="fill:#8a2b25;opacity:0.6;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Inventario</text>
+<text x="40" y="56" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Inventario</text>
+<rect x="40" y="66" width="600" height="1.5" fill="#8a2b25"/>
+<rect x="40" y="84" width="150" height="276" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<text x="52" y="104" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Estado</text>
+<path d="M52 130 H70 L74 130 L78 116 L84 142 L89 130 H108 L112 130 L116 122 L120 136 L124 130 H176" stroke="#c9a24a" stroke-width="1.5" fill="none"/>
+<text x="52" y="162" style="fill:#c9a24a;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Precaución</text>
+<rect x="52" y="170" width="126" height="6" rx="3" fill="#0a0f14"/>
+<rect x="52" y="170" width="69" height="6" rx="3" fill="#c9a24a"/>
+<text x="52" y="204" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Arma equipada</text>
+<text x="52" y="222" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Pistola 9 mm</text>
+<text x="52" y="238" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Cargador 6/9</text>
+<text x="52" y="253" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Reserva 18</text>
+<text x="52" y="284" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Ubicación</text>
+<text x="52" y="302" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Ala Médica</text>
+<text x="52" y="332" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Cintas</text>
+<text x="52" y="350" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">3 disponibles</text>
+<text x="206" y="82" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Mochila · 7/8</text>
+<rect x="206" y="88" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><rect x="223" y="110" width="27" height="9" fill="#d9d2c0"/><polygon points="240,119 249,119 245,133 238,133" fill="#d9d2c0"/><rect x="223" y="119" width="10" height="3" fill="#d9d2c0"/><text x="263" y="145" text-anchor="end" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">6/9</text><text x="212" y="102" style="fill:#b83a30;font-family:'DejaVu Sans Mono', monospace;font-size:11px">E</text><rect x="276" y="88" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><rect x="294" y="110" width="26" height="18" fill="none" stroke="#d9d2c0" stroke-width="1.5"/><rect x="299" y="114" width="4" height="10" fill="#d9d2c0"/><rect x="305" y="114" width="4" height="10" fill="#d9d2c0"/><rect x="311" y="114" width="4" height="10" fill="#d9d2c0"/><text x="333" y="145" text-anchor="end" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">18</text><rect x="206" y="158" width="62" height="62" rx="4" fill="#0e161d" stroke="#b83a30" stroke-width="1.5"/><path d="M226 200 Q224 178 248 178 Q250 200 226 200 Z" fill="#5fa35f"/><path d="M228 198 L243 183" stroke="#0a0f14" stroke-width="1.2" fill="none"/><rect x="276" y="158" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><path d="M296 200 Q294 178 318 178 Q320 200 296 200 Z" fill="#b83a30"/><path d="M298 198 L313 183" stroke="#0a0f14" stroke-width="1.2" fill="none"/><rect x="206" y="228" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><circle cx="229" cy="259" r="6" fill="none" stroke="#d9d2c0" stroke-width="2"/><path d="M235 259 H251 M246 259 V265 M251 259 V265" stroke="#d9d2c0" stroke-width="2" fill="none"/><rect x="276" y="228" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><rect x="294" y="254" width="18" height="10" fill="#d9d2c0"/><polygon points="313,254 323,248 323,270 313,264" fill="none" stroke="#d9d2c0" stroke-width="1.5"/><rect x="206" y="298" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/><circle cx="233" cy="338" r="4.5" fill="#d9d2c0"/><path d="M237 338 V317 Q245 320 246 327" stroke="#d9d2c0" stroke-width="2" fill="none"/><rect x="276" y="298" width="62" height="62" rx="4" fill="#0e161d" stroke="#4a5a54" stroke-width="1"/>
+<rect x="356" y="84" width="284" height="276" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<rect x="372" y="100" width="56" height="56" rx="6" fill="#0a0f14" stroke="#2a3a34" stroke-width="1"/>
+<path d="M389 139 Q387 117 411 117 Q413 139 389 139 Z" fill="#5fa35f"/><path d="M391 137 L406 122" stroke="#0a0f14" stroke-width="1.2" fill="none"/>
+<text x="440" y="122" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:14px">Infusión de salvia</text>
+<text x="440" y="142" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Curación</text>
+<text x="372" y="184" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Hierba verde en infusión.</text>
+<text x="372" y="202" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Cura poco.</text>
+<text x="372" y="230" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Huele a campo. Se mezcla</text>
+<text x="372" y="248" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">bien con otras hierbas.</text>
+<rect x="372" y="290" width="120" height="28" rx="3" fill="#0e161d" fill-opacity="1" stroke="#4a5a54" stroke-width="1"/><text x="432" y="308" text-anchor="middle" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Examinar</text><rect x="508" y="290" width="120" height="28" rx="3" fill="#8a2b25" fill-opacity="0.45" stroke="#b83a30" stroke-width="1"/><text x="568" y="308" text-anchor="middle" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Usar</text>
+<rect x="372" y="324" width="120" height="28" rx="3" fill="#0e161d" fill-opacity="1" stroke="#4a5a54" stroke-width="1"/><text x="432" y="342" text-anchor="middle" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Combinar</text><rect x="508" y="324" width="120" height="28" rx="3" fill="#0e161d" fill-opacity="1" stroke="#4a5a54" stroke-width="1"/><text x="568" y="342" text-anchor="middle" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Descartar</text>
+<text x="40" y="384" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Flechas: mover · Enter: usar · C: combinar · Supr: descartar</text>
+</svg>

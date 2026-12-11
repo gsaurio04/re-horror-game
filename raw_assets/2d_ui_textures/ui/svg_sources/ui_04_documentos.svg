@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#0a0f14"/>
+<text x="41.5" y="57.5" style="fill:#8a2b25;opacity:0.6;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Documentos</text>
+<text x="40" y="56" style="fill:#d9d2c0;font-family:'DejaVu Serif', serif;font-size:30px;letter-spacing:1px">Documentos</text>
+<text x="640" y="52" text-anchor="end" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:12px">5 de 14 hallados</text>
+<rect x="40" y="66" width="600" height="1.5" fill="#8a2b25"/>
+<rect x="40" y="84" width="200" height="270" fill="#0e161d" stroke="#2a3a34" stroke-width="1"/>
+<text x="56" y="114" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Nota de recepción</text>
+<text x="56" y="130" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">12/08/1994</text>
+<rect x="44" y="144" width="192" height="44" fill="#8a2b25" opacity="0.3"/>
+<rect x="44" y="144" width="3" height="44" fill="#b83a30"/>
+<text x="56" y="164" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Diario de Roca</text>
+<text x="56" y="180" style="fill:#b8a99a;font-family:'DejaVu Sans Mono', monospace;font-size:11px">03/09/1994</text>
+<text x="56" y="214" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Informe Aurora 7</text>
+<text x="56" y="230" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">21/09/1994</text>
+<circle cx="230" cy="214" r="3" fill="#b83a30"/>
+<text x="56" y="264" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Carta del paciente 14</text>
+<text x="56" y="280" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">29/09/1994</text>
+<circle cx="230" cy="264" r="3" fill="#b83a30"/>
+<text x="56" y="314" style="fill:#9aa59f;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Ficha de enfermería</text>
+<text x="56" y="330" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">30/09/1994</text>
+<rect x="260" y="84" width="380" height="270" fill="#d8cfa8" stroke="#a89a6a" stroke-width="1"/>
+<circle cx="590" cy="300" r="22" fill="none" stroke="#a88c5a" stroke-width="3" opacity="0.35"/>
+<text x="280" y="112" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Diario de la Dra. Elena Roca</text>
+<text x="280" y="130" style="fill:#6a5a3a;font-family:'DejaVu Sans Mono', monospace;font-size:11px">3 de septiembre de 1994</text>
+<rect x="538" y="98" width="90" height="22" fill="none" stroke="#a32d2d" stroke-width="2"/>
+<text x="583" y="113" text-anchor="middle" style="fill:#a32d2d;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Confidencial</text>
+<rect x="280" y="142" width="340" height="0.8" fill="#a89a6a"/>
+<text x="280" y="164" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Los resultados de la ronda doce son claros:</text>
+<text x="280" y="182" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">la Mnemosina devuelve el recuerdo, pero se</text>
+<text x="280" y="200" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">lleva a quien lo recibe. El paciente de la</text>
+<text x="280" y="218" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">14 repitió seis horas el mismo paseo por el</text>
+<text x="280" y="236" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">pasillo. Lagos dice que es un éxito.</text>
+<text x="280" y="254" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Yo no he vuelto a dormir.</text>
+<text x="280" y="284" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Si alguien lee esto: la llave de la</text>
+<text x="280" y="302" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">Biblioteca la guarda el Celador.</text>
+<text x="280" y="320" style="fill:#2b2318;font-family:'DejaVu Sans Mono', monospace;font-size:12px">No lo despiertes.</text>
+<text x="624" y="342" text-anchor="end" style="fill:#6a5a3a;font-family:'DejaVu Sans Mono', monospace;font-size:11px">1/2</text>
+<text x="40" y="384" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">←→: página · ↑↓: documento · Esc: volver</text>
+</svg>

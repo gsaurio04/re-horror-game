@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1200" viewBox="0 0 680 400">
+<rect x="0" y="0" width="680" height="400" fill="#070a09"/>
+<polygon points="0,0 680,0 400,150 280,150" fill="#121816"/>
+<polygon points="0,0 280,150 280,250 0,400" fill="#4e6a5c"/>
+<polygon points="680,0 400,150 400,250 680,400" fill="#3f594c"/>
+<polygon points="0,400 680,400 400,250 280,250" fill="#2d3631"/>
+<rect x="280" y="150" width="120" height="100" fill="#090c0b"/>
+<path d="M0 400 L280 250 M170 400 L310 250 M340 400 L340 250 M510 400 L370 250 M680 400 L400 250 M0 340 H680 M60 300 H620 M120 272 H560" stroke="#222a26" stroke-width="1" fill="none"/>
+<polygon points="260,0 420,0 392,46 288,46" fill="#e8f2e0"/>
+<polygon points="200,400 480,400 400,300 280,300" fill="#e8f2e0" opacity="0.08"/>
+<polygon points="560,335.7 520,314.3 520,172.6 560,167.5" fill="#43301f" stroke="#1e140c" stroke-width="2"/>
+<rect x="523" y="248" width="4" height="12" fill="#8a7a4a"/>
+<ellipse cx="330" cy="352" rx="24" ry="6" fill="#000000" opacity="0.4"/>
+<rect x="319" y="318" width="9" height="32" rx="3" fill="#0a0e10" stroke="#7a9a8a" stroke-width="0.5"/>
+<rect x="332" y="318" width="9" height="32" rx="3" fill="#0a0e10" stroke="#7a9a8a" stroke-width="0.5"/>
+<rect x="316" y="278" width="28" height="44" rx="8" fill="#0a0e10" stroke="#7a9a8a" stroke-width="0.5"/>
+<circle cx="330" cy="268" r="10" fill="#0a0e10" stroke="#7a9a8a" stroke-width="0.5"/>
+<text x="20" y="24" style="fill:#b8d0c0;font-family:'DejaVu Sans Mono', monospace;font-size:11px">CAM 03 · ALA MÉDICA</text>
+<rect x="420" y="104" width="216" height="46" fill="#05080b" opacity="0.88" stroke="#8a9a94" stroke-width="1"/>
+<text x="436" y="124" style="fill:#efe8d6;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Enter · Abrir puerta</text>
+<text x="436" y="140" style="fill:#d9a59f;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Necesita: Llave de Enfermería</text>
+<rect x="20" y="334" width="172" height="48" fill="#05080b" opacity="0.8" stroke="#2a3a34" stroke-width="1"/>
+<path d="M30 362 H44 L47 362 L51 346 L57 372 L62 362 H80 L83 362 L86 354 L90 368 L93 362 H108" stroke="#c9a24a" stroke-width="1.5" fill="none"/>
+<text x="118" y="366" style="fill:#c9a24a;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Precaución</text>
+<rect x="470" y="334" width="190" height="48" fill="#05080b" opacity="0.8" stroke="#2a3a34" stroke-width="1"/>
+<text x="484" y="354" style="fill:#d9d2c0;font-family:'DejaVu Sans Mono', monospace;font-size:13px">Pistola</text>
+<text x="646" y="354" text-anchor="end" style="fill:#6f7c76;font-family:'DejaVu Sans Mono', monospace;font-size:11px">Reserva 18</text>
+<rect x="484" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="497" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="510" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="523" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="536" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="549" y="362" width="9" height="14" fill="#d9d2c0"/>
+<rect x="562.5" y="362.5" width="8" height="13" fill="none" stroke="#6f7c76" stroke-width="1"/>
+<rect x="575.5" y="362.5" width="8" height="13" fill="none" stroke="#6f7c76" stroke-width="1"/>
+<rect x="588.5" y="362.5" width="8" height="13" fill="none" stroke="#6f7c76" stroke-width="1"/>
+</svg>
