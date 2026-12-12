@@ -47,4 +47,4 @@ func _paint() -> void:
 	d_text("Objetivo", 350, 288, 11, C_MUTED)
 	d_text("Encontrar la llave de la", 350, 310, 13, C_TEXT)
 	d_text("Biblioteca.", 350, 328, 13, C_TEXT)
-	d_text("Esc: reanudar · Enter: seleccionar", 48, 384, 11, C_MUTED)
+	d_hint([["cancel", "reanudar"], ["confirm", "seleccionar"]], 48)

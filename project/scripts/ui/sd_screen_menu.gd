@@ -4,13 +4,38 @@ extends SDScreen
 
 const ITEMS := ["Nueva partida", "Continuar", "Cargar partida", "Opciones", "Extras", "Salir"]
 
+var _subscreen: SDScreen = null
 
 func _setup() -> void:
 	menu_count = ITEMS.size()
-
+	
+func _gui_input(event: InputEvent) -> void:
+	if _subscreen != null:
+		return
+	super._gui_input(event)
 
 func _on_accept() -> void:
-	print("Menú de inicio: ", ITEMS[selected])
+	var choice: String = ITEMS[selected]
+	print("Menú de inicio: ", choice)
+
+	if choice == "Opciones":
+		_open_subscreen(SDScreenOptions.new())
+	
+func _open_subscreen(screen: SDScreen) -> void:
+	if _subscreen != null:
+		return
+	_subscreen = screen
+	add_child(_subscreen)
+	_subscreen.tree_exited.connect(_on_subscreen_closed, CONNECT_ONE_SHOT)
+	_subscreen.grab_focus()
+
+
+func _on_subscreen_closed() -> void:
+	_subscreen = null
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	grab_focus()
+	queue_redraw()
 
 
 func _paint() -> void:
@@ -76,5 +101,5 @@ func _paint() -> void:
 	d_text("Sanatorio y balneario · 1994", 50, 128, 12, Color("#8a9a94"))
 	d_rect(48, 140, 200, 1.5, C_RED_D)
 	d_menu(ITEMS, 40, 166, 30, 214)
-	d_text("Flechas: mover · Enter: seleccionar", 48, 384, 11, C_MUTED)
+	d_hint([["nav", "mover"], ["confirm", "seleccionar"]], 48)
 	d_text("v0.1.0 · Prototipo", 632, 384, 11, C_MUTED, A_R)

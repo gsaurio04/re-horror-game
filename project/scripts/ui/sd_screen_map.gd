@@ -94,4 +94,4 @@ func _paint() -> void:
 	d_text("Objetivo", 502, 302, 11, C_MUTED)
 	d_text("Llave de", 502, 320, 12, C_TEXT)
 	d_text("Biblioteca", 502, 336, 12, C_TEXT)
-	d_text("←→: cambiar planta · Esc: volver", 40, 384, 11, C_MUTED)
+	d_hint([["navh", "cambiar planta"], ["cancel", "volver"]])

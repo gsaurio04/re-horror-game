@@ -32,6 +32,36 @@ var menu_count: int = 0
 var _sc: float = 1.0
 var _off: Vector2 = Vector2.ZERO
 
+# ---- Dispositivo de entrada (compartido por TODAS las pantallas) ----
+## 0 = automático (según el último dispositivo usado), 1 = siempre teclado, 2 = siempre mando.
+static var prompt_override: int = 0
+static var _pad_active: bool = false
+static var _pad_device: int = 0
+static var _device_ready: bool = false
+
+const KB_LABELS := {
+	"confirm": "Enter", "cancel": "Esc", "nav": "Flechas", "navh": "←→", "navv": "↑↓",
+	"prev": "Q", "next": "E", "tabs": "Q / E", "map": "M", "inv": "Tab",
+	"aim": "Espacio", "run": "Shift", "pause": "Esc",
+}
+const PAD_LABELS := {
+	"xbox": {
+		"confirm": "A", "cancel": "B", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
+		"prev": "LB", "next": "RB", "tabs": "LB / RB", "map": "Back", "inv": "Y",
+		"aim": "LT", "run": "B", "pause": "Start",
+	},
+	"ps": {
+		"confirm": "Cruz", "cancel": "Círculo", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
+		"prev": "L1", "next": "R1", "tabs": "L1 / R1", "map": "Touchpad", "inv": "Triángulo",
+		"aim": "L2", "run": "Círculo", "pause": "Options",
+	},
+	"nintendo": {
+		"confirm": "B", "cancel": "A", "nav": "Cruceta", "navh": "Cruceta ←→", "navv": "Cruceta ↑↓",
+		"prev": "L", "next": "R", "tabs": "L / R", "map": "-", "inv": "X",
+		"aim": "ZL", "run": "A", "pause": "+",
+	},
+}
+
 
 func _ready() -> void:
 	var mono := SystemFont.new()
@@ -43,6 +73,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	focus_mode = Control.FOCUS_ALL
 	resized.connect(queue_redraw)
+	_init_device()
+	if not Input.joy_connection_changed.is_connected(_on_joy_changed):
+		Input.joy_connection_changed.connect(_on_joy_changed)
 	_setup()
 	grab_focus()
 	queue_redraw()
@@ -64,6 +97,84 @@ func _on_move(_dx: int, dy: int) -> void:
 
 func _on_accept() -> void:
 	pass
+
+
+# ---- Detección de teclado / mando ----
+static func _init_device() -> void:
+	if _device_ready:
+		return
+	_device_ready = true
+	var pads: Array = Input.get_connected_joypads()
+	_pad_active = not pads.is_empty()
+	if _pad_active:
+		_pad_device = pads[0]
+
+
+## Se conecta o desconecta un mando: cambia solo a mando al conectar, vuelve a teclado al quitar el último.
+func _on_joy_changed(device: int, connected: bool) -> void:
+	if connected:
+		_pad_active = true
+		_pad_device = device
+	else:
+		_pad_active = not Input.get_connected_joypads().is_empty()
+	queue_redraw()
+
+
+## Cambia de dispositivo según lo último que el jugador tocó (tecla o mando).
+func _input(event: InputEvent) -> void:
+	var was: bool = _pad_active
+	if event is InputEventKey and event.pressed:
+		_pad_active = false
+	elif event is InputEventJoypadButton and event.pressed:
+		_pad_active = true
+		_pad_device = event.device
+	elif event is InputEventJoypadMotion and absf(event.axis_value) > 0.6:
+		_pad_active = true
+		_pad_device = event.device
+	if was != _pad_active:
+		queue_redraw()
+
+
+static func using_pad() -> bool:
+	if prompt_override == 1:
+		return false
+	if prompt_override == 2:
+		return true
+	return _pad_active
+
+
+static func _pad_family() -> String:
+	var n: String = Input.get_joy_name(_pad_device).to_lower()
+	for k in ["playstation", "ps4", "ps5", "dualshock", "dualsense", "sony"]:
+		if k in n:
+			return "ps"
+	for k in ["nintendo", "switch", "joy-con", "pro controller"]:
+		if k in n:
+			return "nintendo"
+	return "xbox"
+
+
+static func pad_name() -> String:
+	if using_pad():
+		var n: String = Input.get_joy_name(_pad_device)
+		return n if n != "" else "Mando"
+	return "Teclado"
+
+
+## Nombre del botón/tecla para una acción lógica, según el dispositivo activo.
+static func btn(key: String) -> String:
+	if using_pad():
+		var fam: Dictionary = PAD_LABELS[_pad_family()]
+		return str(fam.get(key, key))
+	return str(KB_LABELS.get(key, key))
+
+
+## Une pares [acción, texto]: "Enter: seleccionar · Esc: volver" o "A: seleccionar · B: volver".
+static func hint_text(pairs: Array) -> String:
+	var parts := PackedStringArray()
+	for p in pairs:
+		parts.append("%s: %s" % [btn(p[0]), p[1]])
+	return " · ".join(parts)
 
 
 # ---- Motor de dibujo ----
@@ -195,6 +306,11 @@ func d_text(s: String, x: float, y: float, font_size: float, c: Color, align: in
 func d_title(s: String, x: float, y: float, font_size: float, c: Color = C_TEXT, align: int = A_L, spacing: float = 2.0) -> void:
 	d_text(s, x + 1.5, y + 1.5, font_size, ca(C_RED_D, 0.6), align, true, spacing)
 	d_text(s, x, y, font_size, c, align, true, spacing)
+
+
+## Línea de ayuda inferior que cambia sola entre teclado y mando.
+func d_hint(pairs: Array, x: float = 40.0, align: int = A_L, y: float = 384.0) -> void:
+	d_text(hint_text(pairs), x, y, 11, C_MUTED, align)
 
 
 ## Lista vertical numerada con la opción seleccionada resaltada.

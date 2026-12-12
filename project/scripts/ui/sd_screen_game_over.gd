@@ -55,4 +55,4 @@ func _paint() -> void:
 			d_rect(190, y, 300, 26, ca(C_RED_D, 0.3))
 			d_rect(190, y, 3, 26, C_RED)
 		d_text(ITEMS[i], 340, y + 18, 14, C_HI if sel else C_SOFT, A_C)
-	d_text("Enter: seleccionar", 340, 384, 11, C_MUTED, A_C)
+	d_hint([["confirm", "seleccionar"]], 340, A_C)

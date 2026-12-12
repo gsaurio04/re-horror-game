@@ -85,4 +85,4 @@ func _paint() -> void:
 	for i in quote.size():
 		d_text(quote[i], 494, 236 + i * 18, 12, C_TEXT)
 	d_text(msg, 494, 330, 11, C_AMBER)
-	d_text("Enter: grabar (usa 1 cinta) · Esc: cancelar", 40, 384, 11, C_MUTED)
+	d_hint([["confirm", "grabar (usa 1 cinta)"], ["cancel", "cancelar"]])

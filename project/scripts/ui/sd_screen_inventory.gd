@@ -194,4 +194,4 @@ func _paint() -> void:
 	_button(508, 290, "Usar", true)
 	_button(372, 324, "Combinar")
 	_button(508, 324, "Descartar")
-	d_text("Flechas: mover · Enter: usar", 40, 384, 11, C_MUTED)
+	d_hint([["nav", "mover"], ["confirm", "usar"]])

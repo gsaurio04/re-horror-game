@@ -63,4 +63,4 @@ func _paint() -> void:
 	for i in doc["lines"].size():
 		d_text(doc["lines"][i], 280, 164 + i * 18, 12, C_INK)
 	d_text("1/1", 624, 342, 11, ink_soft, A_R)
-	d_text("↑↓: documento · Esc: volver", 40, 384, 11, C_MUTED)
+	d_hint([["navv", "documento"], ["cancel", "volver"]])

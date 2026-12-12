@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1796953019
+::res://::1797039625
 ::res://assets/::1796967278
 ::res://assets/backgrounds/::1796967280
 ::res://assets/fonts/::1796967280
@@ -7,7 +7,7 @@
 ::res://assets/shaders/::1796967280
 ::res://assets/textures/::1796967280
 ::res://assets/ui/::1796967280
-::res://assets/ui/screens/::1796967280
+::res://assets/ui/screens/::1796953042
 ui_01_menu_inicio.png::CompressedTexture2D::5222534383302672405::1796967280::1796953029::1::::<><><>0<>0<>41927d7584b33fbb175f6ddf4fb70517<>res://.godot/imported/ui_01_menu_inicio.png-1d1dad7f663d35311e0b0e14c405181c.ctex::
 ui_02_pausa.png::CompressedTexture2D::7066044084440297613::1796967280::1796953029::1::::<><><>0<>0<>f45adfd48c6a9c6c6f8ca4afb6bb0810<>res://.godot/imported/ui_02_pausa.png-e23bcc5db92454a4b78942570778f95c.ctex::
 ui_03_inventario.png::CompressedTexture2D::6318489577830042910::1796967280::1796953032::1::::<><><>0<>0<>f086b3df094258b1724dcb6b2a4250c9<>res://.godot/imported/ui_03_inventario.png-92cca20301c4c97f7f3a6327c5a83a79.ctex::
@@ -43,7 +43,7 @@ ui_demo.tscn::PackedScene::-1::1796967278::0::1::::<><><>0<>0<><>::res://scripts
 ::res://scripts/player/::1796967280
 ::res://scripts/puzzles/::1796967280
 ::res://scripts/save/::1796967280
-::res://scripts/ui/::1796967280
+::res://scripts/ui/::1796953026
 sd_screen.gd::GDScript::8346342983505709795::1796967278::0::1::::SDScreen<>Control<><>0<>0<><>::
 sd_screen_documents.gd::GDScript::423528254481975508::1796967278::0::1::::SDScreenDocuments<>SDScreen<><>0<>0<><>::
 sd_screen_game_over.gd::GDScript::7917166780512052547::1796967278::0::1::::SDScreenGameOver<>SDScreen<><>0<>0<><>::

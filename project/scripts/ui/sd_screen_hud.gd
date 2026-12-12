@@ -50,7 +50,7 @@ func _paint() -> void:
 	# Aviso de interacción
 	d_rect(420, 104, 216, 46, ca(C_DEEP, 0.88))
 	d_frame(420, 104, 216, 46, Color("#8a9a94"))
-	d_text("Enter · Abrir puerta", 436, 124, 13, C_HI)
+	d_text("%s · Abrir puerta" % btn("confirm"), 436, 124, 13, C_HI)
 	d_text("Necesita: Llave de Enfermería", 436, 140, 11, Color("#d9a59f"))
 
 	# Estado (abajo a la izquierda)

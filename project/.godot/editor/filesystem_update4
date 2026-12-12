@@ -1,0 +1,12 @@
+res://scenes/ui/ui_demo.tscn
+res://scripts/ui/sd_screen_menu.gd
+res://scripts/ui/sd_screen_options.gd
+res://scripts/ui/sd_screen.gd
+res://scripts/ui/sd_screen_documents.gd
+res://scripts/ui/sd_screen_game_over.gd
+res://scripts/ui/sd_screen_hud.gd
+res://scripts/ui/sd_screen_inventory.gd
+res://scripts/ui/sd_screen_map.gd
+res://scripts/ui/sd_screen_pause.gd
+res://scripts/ui/sd_screen_save.gd
+res://scripts/ui/ui_demo.gd
