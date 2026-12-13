@@ -12,7 +12,7 @@ var _snapshot: Dictionary = {} # ajustes al abrir (para "Volver")
 var _snapshot_keys: Dictionary = {}
 var listening_action: String = "" # Acción esperando nueva tecla
 
-# Estado de configuración (puedes conectarlo luego a un Autoload/ConfigFile)
+# Estado de configuración
 var settings := {
 	# Sonido
 	"vol_master": 80,
@@ -43,10 +43,12 @@ var keybinds := [
 
 func _setup() -> void:
 	_load_settings()
+	_apply_keybinds_to_input_map()
 	_apply_settings()
 	_snapshot = settings.duplicate(true)
 	_snapshot_keys = _keys_dict()
 	_update_menu_count()
+	grab_focus()
 
 
 ## Filas de ajustes de la pestaña actual (sin contar los 2 botones del final).
@@ -66,6 +68,12 @@ func _update_menu_count() -> void:
 	selected = clampi(selected, 0, menu_count - 1)
 
 
+func _change_tab(delta_tab: int) -> void:
+	tab = posmod(tab + delta_tab, TABS.size())
+	_update_menu_count()
+	queue_redraw()
+
+
 func _gui_input(event: InputEvent) -> void:
 	# Si estamos escuchando una nueva tecla para remapeo
 	if listening_action != "":
@@ -75,52 +83,69 @@ func _gui_input(event: InputEvent) -> void:
 				for kb in keybinds:
 					if kb["action"] == listening_action:
 						kb["key"] = key_str
+						_rebind_key_in_input_map(str(kb["action"]), event.keycode)
 						break
-				# Aquí también podrías actualizar InputMap.action_erase_events / action_add_event
 			listening_action = ""
 			accept_event()
 			queue_redraw()
 		return
 
-	# Esc: cerrar la pantalla de opciones y volver al menú
-	if event.is_action_pressed("ui_cancel"):
+	# Cancelar / volver sin guardar (Esc o botón B del mando)
+	if event.is_action_pressed("ui_cancel") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B):
 		_cancel()
 		accept_event()
 		return
 
-	# Cambiar de pestaña con Q / E
+	# Cambiar de pestaña con Q / E en teclado o LB / RB en mando
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Q:
-			tab = posmod(tab - 1, TABS.size())
-			_update_menu_count()
+			_change_tab(-1)
 			accept_event()
-			queue_redraw()
 			return
 		elif event.keycode == KEY_E:
-			tab = posmod(tab + 1, TABS.size())
-			_update_menu_count()
+			_change_tab(1)
 			accept_event()
-			queue_redraw()
 			return
 
 	if event is InputEventJoypadButton and event.pressed:
-		var dtab: int = 0
 		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
-			dtab = -1
+			_change_tab(-1)
+			accept_event()
+			return
 		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
-			dtab = 1
+			_change_tab(1)
+			accept_event()
+			return
 		elif event.button_index == JOY_BUTTON_START:
 			_confirm()
 			accept_event()
 			return
-		if dtab != 0:
-			tab = posmod(tab + dtab, TABS.size())
-			_update_menu_count()
-			accept_event()
-			queue_redraw()
-			return
 
 	super._gui_input(event)
+
+
+func _rebind_key_in_input_map(action_name: String, keycode: Key) -> void:
+	if not InputMap.has_action(action_name):
+		return
+	for existing in InputMap.action_get_events(action_name):
+		if existing is InputEventKey:
+			InputMap.action_erase_event(action_name, existing)
+	var new_ev := InputEventKey.new()
+	new_ev.keycode = keycode
+	new_ev.physical_keycode = keycode
+	InputMap.action_add_event(action_name, new_ev)
+
+
+func _apply_keybinds_to_input_map() -> void:
+	for kb in keybinds:
+		var action_name: String = str(kb["action"])
+		var key_text: String = str(kb["key"])
+		if not InputMap.has_action(action_name):
+			continue
+		var primary_token: String = key_text.split("/")[0].strip_edges()
+		var kc: Key = OS.find_keycode_from_string(primary_token)
+		if kc != KEY_NONE:
+			_rebind_key_in_input_map(action_name, kc)
 
 
 func _on_move(dx: int, dy: int) -> void:
@@ -144,7 +169,7 @@ func _on_accept() -> void:
 		if using_pad():
 			return # los botones del mando son fijos
 		var kb: Dictionary = keybinds[selected - CTRL_ROWS]
-		listening_action = kb["action"]
+		listening_action = str(kb["action"])
 	else:
 		_adjust_current(1)
 
@@ -229,6 +254,7 @@ func _save_settings() -> void:
 
 ## Confirmar: aplica, guarda en disco y vuelve a la pantalla anterior.
 func _confirm() -> void:
+	_apply_keybinds_to_input_map()
 	_apply_settings()
 	_save_settings()
 	queue_free()
@@ -239,6 +265,7 @@ func _cancel() -> void:
 	settings = _snapshot.duplicate(true)
 	for kb in keybinds:
 		kb["key"] = _snapshot_keys.get(kb["action"], kb["key"])
+	_apply_keybinds_to_input_map()
 	_apply_settings()
 	queue_free()
 

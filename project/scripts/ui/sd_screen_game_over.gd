@@ -12,6 +12,7 @@ func _setup() -> void:
 
 
 func _process(delta: float) -> void:
+	super._process(delta)
 	_t = fmod(_t + delta * 0.2, 1.0)
 	queue_redraw()
 

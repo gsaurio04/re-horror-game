@@ -1,26 +1,35 @@
 class_name SDScreenMenu
 extends SDScreen
-## Menú de inicio. Flechas arriba/abajo para mover, Enter para elegir.
+## Menú de inicio. Flechas / D-pad / stick para mover, Enter o X/A para elegir.
 
 const ITEMS := ["Nueva partida", "Continuar", "Cargar partida", "Opciones", "Extras", "Salir"]
 
 var _subscreen: SDScreen = null
 
+
 func _setup() -> void:
 	menu_count = ITEMS.size()
-	
+	grab_focus()
+
+
 func _gui_input(event: InputEvent) -> void:
 	if _subscreen != null:
 		return
 	super._gui_input(event)
 
+
 func _on_accept() -> void:
+	if _subscreen != null:
+		return
 	var choice: String = ITEMS[selected]
 	print("Menú de inicio: ", choice)
 
 	if choice == "Opciones":
 		_open_subscreen(SDScreenOptions.new())
-	
+	elif choice == "Salir":
+		get_tree().quit()
+
+
 func _open_subscreen(screen: SDScreen) -> void:
 	if _subscreen != null:
 		return

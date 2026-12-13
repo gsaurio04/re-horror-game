@@ -8,6 +8,7 @@ const DESIGN := Vector2(680, 400)
 const A_L := 0
 const A_C := 1
 const A_R := 2
+const STICK_DEADZONE := 0.55
 
 # Paleta
 const C_DEEP := Color("#05080b")
@@ -31,6 +32,9 @@ var selected: int = 0
 var menu_count: int = 0
 var _sc: float = 1.0
 var _off: Vector2 = Vector2.ZERO
+var _pad_toast: String = ""
+var _pad_toast_timer: float = 0.0
+var _pad_axis_cooldown: float = 0.0
 
 # ---- Dispositivo de entrada (compartido por TODAS las pantallas) ----
 ## 0 = automático (según el último dispositivo usado), 1 = siempre teclado, 2 = siempre mando.
@@ -72,6 +76,7 @@ func _ready() -> void:
 	font_serif = serif
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	focus_mode = Control.FOCUS_ALL
+	set_process(true)
 	resized.connect(queue_redraw)
 	_init_device()
 	if not Input.joy_connection_changed.is_connected(_on_joy_changed):
@@ -79,6 +84,16 @@ func _ready() -> void:
 	_setup()
 	grab_focus()
 	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if _pad_axis_cooldown > 0.0:
+		_pad_axis_cooldown = maxf(0.0, _pad_axis_cooldown - delta)
+	if _pad_toast_timer > 0.0:
+		_pad_toast_timer = maxf(0.0, _pad_toast_timer - delta)
+		if _pad_toast_timer <= 0.0:
+			_pad_toast = ""
+			queue_redraw()
 
 
 # ---- Para sobrescribir en cada pantalla ----
@@ -99,6 +114,10 @@ func _on_accept() -> void:
 	pass
 
 
+func _on_back() -> void:
+	pass
+
+
 # ---- Detección de teclado / mando ----
 static func _init_device() -> void:
 	if _device_ready:
@@ -112,11 +131,17 @@ static func _init_device() -> void:
 
 ## Se conecta o desconecta un mando: cambia solo a mando al conectar, vuelve a teclado al quitar el último.
 func _on_joy_changed(device: int, connected: bool) -> void:
+	var pad_label: String = Input.get_joy_name(device).strip_edges()
+	if pad_label == "":
+		pad_label = "Mando %d" % (device + 1)
 	if connected:
 		_pad_active = true
 		_pad_device = device
+		_pad_toast = "Mando conectado: %s" % pad_label
 	else:
 		_pad_active = not Input.get_connected_joypads().is_empty()
+		_pad_toast = "Mando desconectado: %s" % pad_label
+	_pad_toast_timer = 3.5
 	queue_redraw()
 
 
@@ -184,6 +209,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), C_DEEP)
 	_apply()
 	_paint()
+	_draw_pad_toast()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -191,7 +217,70 @@ func _apply() -> void:
 	draw_set_transform(_off, 0.0, Vector2(_sc, _sc))
 
 
+func _draw_pad_toast() -> void:
+	if _pad_toast == "":
+		return
+	var box_w: float = 290.0
+	var box_h: float = 24.0
+	var bx: float = 680.0 - box_w - 20.0
+	var by: float = 16.0
+	d_rect(bx, by, box_w, box_h, ca(C_PANEL, 0.95))
+	d_frame(bx, by, box_w, box_h, C_AMBER, 1.0)
+	d_text(_pad_toast, bx + 10.0, by + 16.0, 11, C_HI, A_L)
+
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed:
+		match event.button_index:
+			JOY_BUTTON_A:
+				_on_accept()
+			JOY_BUTTON_B:
+				_on_back()
+			JOY_BUTTON_DPAD_UP:
+				_on_move(0, -1)
+			JOY_BUTTON_DPAD_DOWN:
+				_on_move(0, 1)
+			JOY_BUTTON_DPAD_LEFT:
+				_on_move(-1, 0)
+			JOY_BUTTON_DPAD_RIGHT:
+				_on_move(1, 0)
+			_:
+				return
+		accept_event()
+		queue_redraw()
+		return
+
+	if event is InputEventJoypadMotion:
+		if _pad_axis_cooldown > 0.0:
+			return # espera entre pasos del stick
+		if event.axis == JOY_AXIS_LEFT_Y:
+			if event.axis_value < -STICK_DEADZONE:
+				_pad_axis_cooldown = 0.18
+				_on_move(0, -1)
+				accept_event()
+				queue_redraw()
+				return
+			elif event.axis_value > STICK_DEADZONE:
+				_pad_axis_cooldown = 0.18
+				_on_move(0, 1)
+				accept_event()
+				queue_redraw()
+				return
+		elif event.axis == JOY_AXIS_LEFT_X:
+			if event.axis_value < -STICK_DEADZONE:
+				_pad_axis_cooldown = 0.18
+				_on_move(-1, 0)
+				accept_event()
+				queue_redraw()
+				return
+			elif event.axis_value > STICK_DEADZONE:
+				_pad_axis_cooldown = 0.18
+				_on_move(1, 0)
+				accept_event()
+				queue_redraw()
+				return
+		return # el stick solo navega por el bloque de arriba
+
 	if event.is_action_pressed("ui_accept"):
 		_on_accept()
 	elif event.is_action_pressed("ui_left"):
