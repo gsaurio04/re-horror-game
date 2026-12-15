@@ -1,37 +1,76 @@
 class_name SDScreenInventory
 extends SDScreen
-## Inventario de 8 casillas (2x4). Flechas: mover · Enter: usar.
+## Inventario de 8 casillas (2x4). Flechas: mover · Enter: usar · C: combinar · X: descartar · V: examinar · 1/2/3: arma.
 
 var hp: int = 55
 var msg: String = ""
 var items: Array = []
+var combine_src: int = -1
+var examining: bool = false
+var _t: float = 0.0
 
 
 func _setup() -> void:
 	menu_count = 8
+	if live():
+		game().inventory_changed.connect(_rebuild)
+		_rebuild()
+	else:
+		_demo_items()
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if examining:
+		_t += delta
+		queue_redraw()
+
+
+func _g_pct() -> float:
+	var g = game()
+	return g.hp / g.max_hp * 100.0 if g != null else float(hp)
+
+
+func _rebuild() -> void:
+	var g = game()
+	hp = int(g.hp / g.max_hp * 100.0)
+	items = []
+	for i in 8:
+		if i < g.inventory.size():
+			items.append(_make_item(g.inventory[i], g.item_info(g.inventory[i]["id"])))
+		else:
+			items.append(null)
+	queue_redraw()
+
+
+func _make_item(it: Dictionary, info: Dictionary) -> Dictionary:
+	var kind: String = info.get("type", "misc")
+	var icon := "note"
+	var col: Color = C_TEXT
+	var type_label := "Objeto clave"
+	match kind:
+		"key":
+			icon = "key"
+		"ammo":
+			icon = "ammo"
+			type_label = "Munición"
+		"heal":
+			icon = "leaf" if it["id"] == "salvia" else "kit"
+			col = C_GREEN if it["id"] == "salvia" else C_RED
+			type_label = "Curación"
+	var qty := ""
+	if int(it["count"]) > 1:
+		qty = str(int(it["count"]))
+	return {"id": it["id"], "kind": kind, "name": info["name"], "type": type_label, "icon": icon, "col": col, "qty": qty, "eq": false,
+		"desc": wrap_lines(str(info.get("desc", "")), 34), "long": wrap_lines(str(info.get("long", "")), 34) if info.has("long") else []}
+
+
+func _demo_items() -> void:
 	items = [
-		{"id": "pistol", "name": "Pistola reglamentaria", "type": "Arma", "icon": "pistol", "col": C_TEXT, "qty": "6/9", "eq": true,
-			"desc": ["Cargador de 9. Daño bajo,", "buena precisión."],
-			"long": ["Tu arma de servicio. El número", "de serie está limado."]},
-		{"id": "ammo", "name": "Munición 9 mm", "type": "Munición", "icon": "ammo", "col": C_TEXT, "qty": "18", "eq": false,
-			"desc": ["Balas para la pistola", "reglamentaria."],
-			"long": ["Una caja de cartón con la tapa", "aplastada."]},
-		{"id": "herbG", "name": "Infusión de salvia", "type": "Curación", "icon": "leaf", "col": C_GREEN, "qty": "", "eq": false,
-			"desc": ["Hierba verde en infusión.", "Cura poco."],
-			"long": ["Huele a campo. Se mezcla", "bien con otras hierbas."]},
-		{"id": "herbR", "name": "Infusión de ruda", "type": "Curación", "icon": "leaf", "col": C_RED, "qty": "", "eq": false,
-			"desc": ["Sola no cura. Combínala", "con salvia."],
-			"long": ["Sabor amargo. La etiqueta dice:", "«mezclar, no beber sola»."]},
-		{"id": "key", "name": "Llave de Enfermería", "type": "Objeto clave", "icon": "key", "col": C_TEXT, "qty": "", "eq": false,
-			"desc": ["Abre la puerta de la", "Enfermería."],
-			"long": ["Una etiqueta de cartón:", "«Enf. - Ala Médica»."]},
-		{"id": "light", "name": "Linterna", "type": "Herramienta", "icon": "light", "col": C_TEXT, "qty": "", "eq": false,
-			"desc": ["Ahuyenta a las Susurrantes."],
-			"long": ["Pesada y fiable. Las pilas", "aguantan poco."]},
-		{"id": "score", "name": "Partitura rota (1/3)", "type": "Objeto clave", "icon": "note", "col": C_TEXT, "qty": "", "eq": false,
-			"desc": ["Fragmento de una melodía."],
-			"long": ["Faltan dos fragmentos. La Niña", "del Piano la tararea."]},
-		null,
+		{"id": "pistol", "name": "Pistola reglamentaria", "kind": "weapon", "type": "Arma", "icon": "ammo", "col": C_TEXT, "qty": "6/9", "eq": true,
+			"desc": ["Cargador de 9. Daño bajo,", "buena precisión."], "long": ["Tu arma de servicio."]},
+		null, null, null, null, null, null, null,
 	]
 
 
@@ -40,6 +79,18 @@ func _on_move(dx: int, dy: int) -> void:
 	var row: int = clampi(floori(selected / 2.0) + dy, 0, 3)
 	selected = row * 2 + col
 	msg = ""
+	examining = false
+
+
+func _on_back() -> void:
+	if examining:
+		examining = false
+	elif combine_src >= 0:
+		combine_src = -1
+		msg = ""
+	else:
+		request("resume")
+	queue_redraw()
 
 
 func _on_accept() -> void:
@@ -47,34 +98,108 @@ func _on_accept() -> void:
 	if item == null:
 		msg = "No hay nada aquí."
 		return
-	match item["id"]:
-		"herbG":
-			hp = mini(100, hp + 30)
-			items[selected] = null
+	if not live():
+		msg = "No puedes usarlo ahora."
+		return
+	if combine_src >= 0:
+		_combine(combine_src, selected)
+		return
+	examining = false
+	var g = game()
+	match item["kind"]:
+		"heal":
+			if g.hp >= g.max_hp:
+				msg = "Ya tienes la salud completa."
+				return
+			var heal_amt: float = float(g.item_info(item["id"])["heal"])
+			g.heal(heal_amt)
+			g.remove_item(item["id"])
+			g.sfx("pickup")
 			msg = "Te curas. El pulso se estabiliza."
-		"pistol":
-			item["eq"] = not item["eq"]
-			msg = "Pistola equipada." if item["eq"] else "Pistola guardada."
-		"herbR":
-			msg = "Sola no cura. Mézclala con salvia."
+		"key":
+			msg = "Se usa frente a la puerta correspondiente."
+		"ammo":
+			msg = "Apunta y pulsa R para recargar."
 		_:
-			msg = "No puedes usarlo ahora."
+			msg = "Úsala en el piano." if item["id"] == "partitura_7" else "Prueba a combinarla (C) con otro fragmento."
 
 
-func _state_name() -> String:
-	if hp > 70:
-		return "Bien"
-	if hp > 35:
-		return "Precaución"
-	return "Peligro"
+func _combine(a: int, b: int) -> void:
+	combine_src = -1
+	var g = game()
+	if a == b or items[a] == null or items[b] == null:
+		msg = "Combinación cancelada."
+		return
+	var ia: String = items[a]["id"]
+	var ib: String = items[b]["id"]
+	if ia.begins_with("partitura_") and ib.begins_with("partitura_"):
+		var ba: int = int(ia.substr(10))
+		var bb: int = int(ib.substr(10))
+		if ba & bb == 0:
+			var res: String = "partitura_%d" % (ba + bb)
+			g.remove_item(ia)
+			g.remove_item(ib)
+			g.add_item(res)
+			g.sfx("pickup")
+			msg = "Unes los fragmentos: " + str(g.item_info(res)["name"])
+			return
+	msg = "Esos objetos no se pueden combinar."
 
 
-func _state_color() -> Color:
-	if hp > 70:
-		return C_GREEN
-	if hp > 35:
-		return C_AMBER
-	return C_RED
+func _discard() -> void:
+	var item = items[selected]
+	if item == null or not live():
+		return
+	if item["kind"] == "heal" or item["kind"] == "ammo":
+		var g = game()
+		var cnt: int = g.count_item(item["id"])
+		g.remove_item(item["id"], cnt)
+		msg = "Descartaste: " + str(item["name"])
+	else:
+		msg = "No puedes descartar este objeto."
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _subscreen != null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and live():
+		match event.physical_keycode:
+			KEY_C:
+				if items[selected] != null:
+					combine_src = selected
+					msg = "Elige con qué combinarlo y pulsa Enter."
+				accept_event()
+				queue_redraw()
+				return
+			KEY_X:
+				_discard()
+				accept_event()
+				queue_redraw()
+				return
+			KEY_V:
+				if items[selected] != null:
+					examining = not examining
+					_t = 0.0
+				accept_event()
+				queue_redraw()
+				return
+			KEY_1, KEY_2, KEY_3:
+				var names: Array = ["pistola", "escopeta", "cuchillo"]
+				var wn: String = names[int(event.physical_keycode) - int(KEY_1)]
+				var g2 = game()
+				if g2.owned_weapons.has(wn):
+					g2.weapon = wn
+					msg = "Arma equipada."
+				accept_event()
+				queue_redraw()
+				return
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_X and items[selected] != null:
+		combine_src = selected
+		msg = "Elige con qué combinarlo y pulsa A."
+		accept_event()
+		queue_redraw()
+		return
+	super._gui_input(event)
 
 
 func _quad(p0: Vector2, p1: Vector2, p2: Vector2, n: int = 10) -> Array:
@@ -111,6 +236,10 @@ func _icon(kind: String, cx: float, cy: float, col: Color) -> void:
 		"light":
 			d_rect(cx - 13, cy - 5, 18, 10, col)
 			d_poly_outline([cx + 6, cy - 5, cx + 16, cy - 11, cx + 16, cy + 11, cx + 6, cy + 5], col, 1.5)
+		"kit":
+			d_rect(cx - 13, cy - 10, 26, 20, col)
+			d_rect(cx - 3, cy - 7, 6, 14, C_BG)
+			d_rect(cx - 7, cy - 3, 14, 6, C_BG)
 		"note":
 			d_disc(cx - 4, cy + 9, 4.5, col)
 			d_line(cx, cy + 9, cx, cy - 12, col, 2.0)
@@ -128,6 +257,9 @@ func _button(x: float, y: float, label: String, hot: bool = false) -> void:
 
 
 func _paint() -> void:
+	var g = game()
+	var pct: float = _g_pct()
+	var col_state: Color = state_color(pct)
 	d_rect(0, 0, 680, 400, C_BG)
 	d_title("Inventario", 40, 56, 30, C_TEXT, A_L, 1.0)
 	d_rect(40, 66, 600, 1.5, C_RED_D)
@@ -136,18 +268,35 @@ func _paint() -> void:
 	d_rect(40, 84, 150, 276, C_PANEL)
 	d_frame(40, 84, 150, 276, C_LINE)
 	d_text("Estado", 52, 104, 11, C_MUTED)
-	d_polyline([52, 130, 70, 130, 74, 130, 78, 116, 84, 142, 89, 130, 108, 130, 112, 130, 116, 122, 120, 136, 124, 130, 176, 130], _state_color(), 1.5)
-	d_text(_state_name(), 52, 162, 13, _state_color())
+	d_polyline([52, 130, 70, 130, 74, 130, 78, 116, 84, 142, 89, 130, 108, 130, 112, 130, 116, 122, 120, 136, 124, 130, 176, 130], col_state, 1.5)
+	d_text(state_name(pct), 52, 162, 13, col_state)
 	d_rect(52, 170, 126, 6, C_BG)
-	d_rect(52, 170, 126.0 * hp / 100.0, 6, _state_color())
+	d_rect(52, 170, 126.0 * pct / 100.0, 6, col_state)
+	var wname := "Pistola 9 mm"
+	var l1 := "Cargador 6/9"
+	var l2 := "Reserva 18"
+	var where := "Ala Médica"
+	var tapes := "3 disponibles"
+	if g != null:
+		var w: Dictionary = g.call("weapon_info")
+		wname = str(w["name"])
+		if w.get("melee", false):
+			l1 = "Durabilidad %d" % g.knife_dur
+			l2 = ""
+		else:
+			l1 = "Cargador %d/%d" % [int(g.mags.get(g.weapon, 0)), int(w["mag"])]
+			l2 = "Reserva %d" % g.count_item(str(w["ammo"]))
+		where = g.location
+		tapes = "%d disponibles" % g.tapes
 	d_text("Arma equipada", 52, 204, 11, C_MUTED)
-	d_text("Pistola 9 mm", 52, 222, 13, C_TEXT)
-	d_text("Cargador 6/9", 52, 238, 11, C_SOFT)
-	d_text("Reserva 18", 52, 253, 11, C_SOFT)
-	d_text("Ubicación", 52, 284, 11, C_MUTED)
-	d_text("Ala Médica", 52, 302, 12, C_TEXT)
+	d_text(wname, 52, 222, 12, C_TEXT)
+	d_text(l1, 52, 238, 11, C_SOFT)
+	d_text(l2, 52, 253, 11, C_SOFT)
+	d_text("[1] [2] [3] cambiar", 52, 268, 10, C_MUTED)
+	d_text("Ubicación", 52, 288, 11, C_MUTED)
+	d_text(where, 52, 304, 12, C_TEXT)
 	d_text("Cintas", 52, 332, 11, C_MUTED)
-	d_text("3 disponibles", 52, 350, 12, C_TEXT)
+	d_text(tapes, 52, 350, 12, C_TEXT)
 
 	# Casillas
 	var used: int = 0
@@ -159,7 +308,9 @@ func _paint() -> void:
 		var x: float = 206 + (i % 2) * 70
 		var y: float = 88 + floori(i / 2.0) * 70
 		d_rect(x, y, 62, 62, C_PANEL)
-		if i == selected:
+		if i == combine_src:
+			d_frame(x, y, 62, 62, C_AMBER, 2.0)
+		elif i == selected:
 			d_frame(x, y, 62, 62, C_RED, 1.5)
 		else:
 			d_frame(x, y, 62, 62, Color("#4a5a54"))
@@ -181,17 +332,27 @@ func _paint() -> void:
 		d_text("Casilla vacía", 440, 122, 14, C_HI)
 		d_text("Sin objeto", 440, 142, 11, C_MUTED)
 		d_text("Tu mochila tiene 8 casillas.", 372, 184, 12, C_TEXT)
+	elif examining:
+		d_text(sel["name"], 440, 122, 14, C_HI)
+		d_text("Examinando", 440, 142, 11, C_AMBER)
+		d_rect(372, 166, 252, 112, C_BG)
+		d_frame(372, 166, 252, 112, C_LINE)
+		var ang: float = sin(_t * 1.4) * 0.5
+		draw_set_transform(_off + Vector2(498, 222) * _sc, ang, Vector2(_sc, _sc) * 2.8)
+		_icon(sel["icon"], 0, 0, sel["col"])
+		_apply()
 	else:
 		_icon(sel["icon"], 400, 128, sel["col"])
 		d_text(sel["name"], 440, 122, 14, C_HI)
 		d_text(sel["type"], 440, 142, 11, C_MUTED)
-		for i in sel["desc"].size():
-			d_text(sel["desc"][i], 372, 184 + i * 18, 12, C_TEXT)
-		for i in sel["long"].size():
-			d_text(sel["long"][i], 372, 230 + i * 18, 12, C_SOFT)
-	d_text(msg, 372, 274, 11, C_AMBER)
-	_button(372, 290, "Examinar")
-	_button(508, 290, "Usar", true)
-	_button(372, 324, "Combinar")
-	_button(508, 324, "Descartar")
-	d_hint([["nav", "mover"], ["confirm", "usar"]])
+		for i in mini(sel["desc"].size(), 3):
+			d_text(sel["desc"][i], 372, 184 + i * 16, 12, C_TEXT)
+		for i in mini(sel["long"].size(), 2):
+			d_text(sel["long"][i], 372, 238 + i * 16, 12, C_SOFT)
+	d_text(msg, 372, 276, 11, C_AMBER)
+	var combining: bool = combine_src >= 0
+	_button(372, 290, "Examinar [V]", examining)
+	_button(508, 290, "Usar", not combining)
+	_button(372, 324, "Combinar [C]", combining)
+	_button(508, 324, "Descartar [X]")
+	d_hint([["nav", "mover"], ["confirm", "usar"], ["cancel", "volver"]])

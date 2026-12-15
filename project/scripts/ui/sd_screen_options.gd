@@ -33,17 +33,26 @@ var settings := {
 
 # Teclas configurables (accion_input_map -> etiqueta)
 var keybinds := [
-	{"action": "ui_accept", "label": "Confirmar / Acción", "key": "Enter / Z", "pad": "confirm"},
-	{"action": "game_cancel", "label": "Cancelar / Correr", "key": "Shift / X", "pad": "cancel"},
-	{"action": "game_aim", "label": "Apuntar arma", "key": "Espacio / C", "pad": "aim"},
-	{"action": "game_inventory", "label": "Inventario", "key": "Tab / I", "pad": "inv"},
-	{"action": "game_map", "label": "Mapa", "key": "M", "pad": "map"},
+	{"action": "interact", "label": "Interactuar", "key": "E", "pad": "interact"},
+	{"action": "run", "label": "Correr", "key": "Shift", "pad": "run"},
+	{"action": "aim", "label": "Apuntar arma", "key": "Ctrl", "pad": "aim"},
+	{"action": "inventory", "label": "Inventario", "key": "Tab", "pad": "inv"},
+	{"action": "map", "label": "Mapa", "key": "M", "pad": "map"},
 ]
+
+
+## Aplica al arrancar el juego lo guardado en user://settings.cfg (teclas, volumen, pantalla, iconos).
+static func apply_saved() -> void:
+	var o := SDScreenOptions.new()
+	o._load_settings()
+	if FileAccess.file_exists(SAVE_PATH):
+		o._apply_keybinds_to_input_map()
+	o._apply_settings()
+	o.free()
 
 
 func _setup() -> void:
 	_load_settings()
-	_apply_keybinds_to_input_map()
 	_apply_settings()
 	_snapshot = settings.duplicate(true)
 	_snapshot_keys = _keys_dict()
@@ -231,6 +240,11 @@ func _apply_settings() -> void:
 	_set_bus("Master", settings["vol_master"])
 	_set_bus("Music", settings["vol_music"])
 	_set_bus("SFX", settings["vol_sfx"])
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not SDScreen.demo_mode:
+		var g = tree.root.get_node_or_null("Game")
+		if g != null:
+			g.reload_settings()
 
 
 func _load_settings() -> void:
@@ -250,6 +264,11 @@ func _save_settings() -> void:
 	for kb in keybinds:
 		cfg.set_value("keys", kb["action"], kb["key"])
 	cfg.save(SAVE_PATH)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not SDScreen.demo_mode:
+		var g = tree.root.get_node_or_null("Game")
+		if g != null:
+			g.reload_settings()
 
 
 ## Confirmar: aplica, guarda en disco y vuelve a la pantalla anterior.

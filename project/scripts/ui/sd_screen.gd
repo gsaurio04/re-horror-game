@@ -4,6 +4,9 @@ extends Control
 ## Dibuja sobre un lienzo de diseño de 680x400 y lo escala a la ventana,
 ## manteniendo la proporción. Las pantallas hijas solo sobrescriben _paint().
 
+## Una pantalla pide algo a quien la use (Main): "new_game", "load" (arg = ranura), "save", "resume", "to_menu"...
+signal action(action_name: String, arg: String)
+
 const DESIGN := Vector2(680, 400)
 const A_L := 0
 const A_C := 1
@@ -35,6 +38,12 @@ var _off: Vector2 = Vector2.ZERO
 var _pad_toast: String = ""
 var _pad_toast_timer: float = 0.0
 var _pad_axis_cooldown: float = 0.0
+var is_sub: bool = false # abierta desde otra pantalla (Opciones, Extras, Cargar...): al volver solo se cierra
+var transparent: bool = false # el HUD no pinta fondo
+var _subscreen: SDScreen = null
+
+## true = el modo demostración (ui_demo.tscn) usa datos de ejemplo en lugar del juego real.
+static var demo_mode: bool = false
 
 # ---- Dispositivo de entrada (compartido por TODAS las pantallas) ----
 ## 0 = automático (según el último dispositivo usado), 1 = siempre teclado, 2 = siempre mando.
@@ -46,23 +55,23 @@ static var _device_ready: bool = false
 const KB_LABELS := {
 	"confirm": "Enter", "cancel": "Esc", "nav": "Flechas", "navh": "←→", "navv": "↑↓",
 	"prev": "Q", "next": "E", "tabs": "Q / E", "map": "M", "inv": "Tab",
-	"aim": "Espacio", "run": "Shift", "pause": "Esc",
+	"aim": "Ctrl", "run": "Shift", "pause": "Esc", "interact": "E",
 }
 const PAD_LABELS := {
 	"xbox": {
 		"confirm": "A", "cancel": "B", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
 		"prev": "LB", "next": "RB", "tabs": "LB / RB", "map": "Back", "inv": "Y",
-		"aim": "LT", "run": "B", "pause": "Start",
+		"aim": "LT", "run": "B", "pause": "Start", "interact": "A",
 	},
 	"ps": {
 		"confirm": "Cruz", "cancel": "Círculo", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
 		"prev": "L1", "next": "R1", "tabs": "L1 / R1", "map": "Touchpad", "inv": "Triángulo",
-		"aim": "L2", "run": "Círculo", "pause": "Options",
+		"aim": "L2", "run": "Círculo", "pause": "Options", "interact": "Cruz",
 	},
 	"nintendo": {
 		"confirm": "B", "cancel": "A", "nav": "Cruceta", "navh": "Cruceta ←→", "navv": "Cruceta ↑↓",
 		"prev": "L", "next": "R", "tabs": "L / R", "map": "-", "inv": "X",
-		"aim": "ZL", "run": "A", "pause": "+",
+		"aim": "ZL", "run": "A", "pause": "+", "interact": "B",
 	},
 }
 
@@ -82,7 +91,8 @@ func _ready() -> void:
 	if not Input.joy_connection_changed.is_connected(_on_joy_changed):
 		Input.joy_connection_changed.connect(_on_joy_changed)
 	_setup()
-	grab_focus()
+	if focus_mode != Control.FOCUS_NONE:
+		grab_focus()
 	queue_redraw()
 
 
@@ -114,8 +124,88 @@ func _on_accept() -> void:
 	pass
 
 
+## Por defecto: si es una subpantalla se cierra; si no, pide volver al juego.
 func _on_back() -> void:
-	pass
+	if is_sub:
+		queue_free()
+	else:
+		request("resume")
+
+
+func request(action_name: String, arg: String = "") -> void:
+	action.emit(action_name, arg)
+
+
+## Objeto Game (autoload) si existe y no estamos en modo demostración; si no, null.
+func game():
+	if demo_mode:
+		return null
+	return get_node_or_null("/root/Game")
+
+
+func live() -> bool:
+	return game() != null
+
+
+func _open_subscreen(screen: SDScreen) -> void:
+	if _subscreen != null:
+		return
+	_subscreen = screen
+	screen.is_sub = true
+	screen.action.connect(_bubble_action)
+	add_child(_subscreen)
+	_subscreen.tree_exited.connect(_on_subscreen_closed, CONNECT_ONE_SHOT)
+	_subscreen.grab_focus()
+
+
+func _bubble_action(action_name: String, arg: String) -> void:
+	action.emit(action_name, arg)
+
+
+func _on_subscreen_closed() -> void:
+	_subscreen = null
+	if not is_inside_tree() or is_queued_for_deletion():
+		return
+	grab_focus()
+	queue_redraw()
+
+
+# ---- Utilidades de texto y estado ----
+static func wrap_lines(text: String, max_chars: int) -> Array:
+	var out: Array = []
+	for para in text.split("\n"):
+		var line: String = ""
+		for word in para.split(" "):
+			if line == "":
+				line = word
+			elif line.length() + 1 + word.length() <= max_chars:
+				line += " " + word
+			else:
+				out.append(line)
+				line = word
+		out.append(line)
+	return out
+
+
+static func time_text(secs: float) -> String:
+	var t: int = int(secs)
+	return "%02d:%02d:%02d" % [t / 3600, (t / 60) % 60, t % 60]
+
+
+static func state_name(pct: float) -> String:
+	if pct > 70.0:
+		return "Bien"
+	if pct > 35.0:
+		return "Precaución"
+	return "Peligro"
+
+
+static func state_color(pct: float) -> Color:
+	if pct > 70.0:
+		return C_GREEN
+	if pct > 35.0:
+		return C_AMBER
+	return C_RED
 
 
 # ---- Detección de teclado / mando ----
@@ -206,7 +296,8 @@ static func hint_text(pairs: Array) -> String:
 func _draw() -> void:
 	_sc = minf(size.x / DESIGN.x, size.y / DESIGN.y)
 	_off = (size - DESIGN * _sc) * 0.5
-	draw_rect(Rect2(Vector2.ZERO, size), C_DEEP)
+	if not transparent:
+		draw_rect(Rect2(Vector2.ZERO, size), C_DEEP)
 	_apply()
 	_paint()
 	_draw_pad_toast()
@@ -230,6 +321,8 @@ func _draw_pad_toast() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
+	if _subscreen != null:
+		return
 	if event is InputEventJoypadButton and event.pressed:
 		match event.button_index:
 			JOY_BUTTON_A:
@@ -291,6 +384,8 @@ func _gui_input(event: InputEvent) -> void:
 		_on_move(0, -1)
 	elif event.is_action_pressed("ui_down"):
 		_on_move(0, 1)
+	elif event.is_action_pressed("ui_cancel"):
+		_on_back()
 	else:
 		return
 	accept_event()
@@ -403,7 +498,7 @@ func d_hint(pairs: Array, x: float = 40.0, align: int = A_L, y: float = 384.0) -
 
 
 ## Lista vertical numerada con la opción seleccionada resaltada.
-func d_menu(items: Array, x: float, y0: float, step: float, band_w: float, label_size: float = 16.0, band_h: float = 28.0) -> void:
+func d_menu(items: Array, x: float, y0: float, step: float, band_w: float, label_size: float = 16.0, band_h: float = 28.0, disabled: Array = []) -> void:
 	for i in items.size():
 		var y: float = y0 + i * step
 		var sel: bool = (i == selected)
@@ -411,5 +506,6 @@ func d_menu(items: Array, x: float, y0: float, step: float, band_w: float, label
 			d_rect(x, y, band_w, band_h, ca(C_RED_D, 0.3))
 			d_rect(x, y, 3, band_h, C_RED)
 		var base: float = y + band_h * 0.5 + 6.0
-		d_text("%02d" % (i + 1), x + 14, base - 1, 12, C_RED if sel else C_MUTED)
-		d_text(items[i], x + 44, base, label_size, C_HI if sel else C_SOFT)
+		var off: bool = disabled.has(i)
+		d_text("%02d" % (i + 1), x + 14, base - 1, 12, C_RED if sel and not off else C_MUTED)
+		d_text(items[i], x + 44, base, label_size, C_MUTED if off else (C_HI if sel else C_SOFT))

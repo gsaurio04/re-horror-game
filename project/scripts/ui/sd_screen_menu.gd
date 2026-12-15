@@ -4,47 +4,53 @@ extends SDScreen
 
 const ITEMS := ["Nueva partida", "Continuar", "Cargar partida", "Opciones", "Extras", "Salir"]
 
-var _subscreen: SDScreen = null
+var _has_save: bool = false
 
 
 func _setup() -> void:
 	menu_count = ITEMS.size()
+	_has_save = live() and game().latest_slot() > 0
 	grab_focus()
 
 
-func _gui_input(event: InputEvent) -> void:
-	if _subscreen != null:
-		return
-	super._gui_input(event)
+func _disabled() -> Array:
+	return [] if (_has_save or not live()) else [1, 2]
+
+
+func _on_move(dx: int, dy: int) -> void:
+	super._on_move(dx, dy)
+	var dis: Array = _disabled()
+	var guard := 0
+	while dis.has(selected) and guard < 8:
+		selected = posmod(selected + (dy if dy != 0 else 1), menu_count)
+		guard += 1
+
+
+func _on_back() -> void:
+	pass
 
 
 func _on_accept() -> void:
-	if _subscreen != null:
-		return
 	var choice: String = ITEMS[selected]
-	print("Menú de inicio: ", choice)
-
-	if choice == "Opciones":
-		_open_subscreen(SDScreenOptions.new())
-	elif choice == "Salir":
-		get_tree().quit()
-
-
-func _open_subscreen(screen: SDScreen) -> void:
-	if _subscreen != null:
+	if _disabled().has(selected):
 		return
-	_subscreen = screen
-	add_child(_subscreen)
-	_subscreen.tree_exited.connect(_on_subscreen_closed, CONNECT_ONE_SHOT)
-	_subscreen.grab_focus()
-
-
-func _on_subscreen_closed() -> void:
-	_subscreen = null
-	if not is_inside_tree() or is_queued_for_deletion():
-		return
-	grab_focus()
-	queue_redraw()
+	if not live():
+		print("Menú de inicio: ", choice)
+	match choice:
+		"Nueva partida":
+			request("new_game")
+		"Continuar":
+			request("load", str(game().latest_slot()))
+		"Cargar partida":
+			var ls := SDScreenSave.new()
+			ls.mode = "load"
+			_open_subscreen(ls)
+		"Opciones":
+			_open_subscreen(SDScreenOptions.new())
+		"Extras":
+			_open_subscreen(SDScreenExtras.new())
+		"Salir":
+			get_tree().quit()
 
 
 func _paint() -> void:
@@ -109,6 +115,6 @@ func _paint() -> void:
 	d_title("San Dimas", 48, 104, 52)
 	d_text("Sanatorio y balneario · 1994", 50, 128, 12, Color("#8a9a94"))
 	d_rect(48, 140, 200, 1.5, C_RED_D)
-	d_menu(ITEMS, 40, 166, 30, 214)
+	d_menu(ITEMS, 40, 166, 30, 214, 16.0, 28.0, _disabled())
 	d_hint([["nav", "mover"], ["confirm", "seleccionar"]], 48)
 	d_text("v0.1.0 · Prototipo", 632, 384, 11, C_MUTED, A_R)

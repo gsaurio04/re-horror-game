@@ -12,6 +12,7 @@ var hint: Label
 
 
 func _ready() -> void:
+	SDScreen.demo_mode = true
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hint = Label.new()
 	hint.add_theme_font_size_override("font_size", 11)

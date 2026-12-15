@@ -1,20 +1,44 @@
 class_name SDScreenSave
 extends SDScreen
-## Guardado con cintas. Flechas arriba/abajo para elegir ranura, Enter para grabar.
+## Guardado con cintas (modo "save") y carga de partida (modo "load").
+## Flechas arriba/abajo para elegir ranura, Enter para grabar o cargar.
 
+var mode: String = "save"
 var slots: Array = []
 var tapes: int = 3
 var msg: String = ""
+var quote: Array = ["«No sé cuánto", "tiempo me queda.", "Que alguien termine", "lo que yo no pude.»"]
 
 
 func _setup() -> void:
 	menu_count = 3
-	selected = 1
-	slots = [
-		{"name": "Cinta 01 · Vestíbulo", "time": "00:35:10 · 12/10/1994", "state": "Bien", "col": C_GREEN},
-		{"name": "Cinta 02 · Ala Médica", "time": "01:42:18 · 14/10/1994", "state": "Precaución", "col": C_AMBER},
-		null,
-	]
+	selected = 1 if mode == "save" and not live() else 0
+	if live():
+		var g = game()
+		tapes = g.tapes
+		var rooms: Array = preload("res://scripts/data.gd").rooms()
+		slots = []
+		for i in range(1, 4):
+			var d: Dictionary = g.read_slot(i)
+			if d.is_empty():
+				slots.append(null)
+				continue
+			var rname: String = str(d.get("room", ""))
+			for r in rooms:
+				if r["id"] == rname:
+					rname = r["name"]
+			var pct: float = float(d.get("hp", 100.0))
+			var date: String = str(d.get("date", "")).substr(0, 10)
+			slots.append({"name": "Cinta 0%d · %s" % [i, rname], "time": "%s · %s" % [time_text(float(d.get("time", 0.0))), date],
+				"state": state_name(pct), "col": state_color(pct)})
+		var phrases: Array = preload("res://scripts/data.gd").tape_phrases()
+		quote = wrap_lines(str(phrases.pick_random()), 18)
+	else:
+		slots = [
+			{"name": "Cinta 01 · Vestíbulo", "time": "00:35:10 · 12/10/1994", "state": "Bien", "col": C_GREEN},
+			{"name": "Cinta 02 · Ala Médica", "time": "01:42:18 · 14/10/1994", "state": "Precaución", "col": C_AMBER},
+			null,
+		]
 
 
 func _on_move(_dx: int, dy: int) -> void:
@@ -23,12 +47,20 @@ func _on_move(_dx: int, dy: int) -> void:
 
 
 func _on_accept() -> void:
+	if mode == "load":
+		if slots[selected] == null:
+			msg = "Cinta vacía."
+			return
+		request("load", str(selected + 1))
+		return
 	if tapes <= 0:
 		msg = "No quedan cintas."
 		return
-	tapes -= 1
-	slots[selected] = {"name": "Cinta 0%d · Ala Médica" % (selected + 1), "time": "01:42:18 · 14/10/1994", "state": "Precaución", "col": C_AMBER}
-	msg = "Partida grabada."
+	if not live():
+		tapes -= 1
+		msg = "Partida grabada."
+		return
+	request("save", str(selected + 1))
 
 
 func _cassette(y0: float, label: String, active: bool, empty: bool) -> void:
@@ -48,7 +80,7 @@ func _cassette(y0: float, label: String, active: bool, empty: bool) -> void:
 
 func _paint() -> void:
 	d_rect(0, 0, 680, 400, C_BG)
-	d_title("Guardar partida", 40, 56, 30, C_TEXT, A_L, 1.0)
+	d_title("Guardar partida" if mode == "save" else "Cargar partida", 40, 56, 30, C_TEXT, A_L, 1.0)
 	d_rect(40, 66, 600, 1.5, C_RED_D)
 
 	for i in 3:
@@ -64,7 +96,7 @@ func _paint() -> void:
 		if s == null:
 			_cassette(y + 8, "", false, true)
 			d_text("Cinta 0%d · Vacía" % (i + 1), 200, y + 26, 14, C_MUTED)
-			d_text("Nueva grabación" if sel else "Sin grabación", 200, y + 46, 12, Color("#5a6a64"))
+			d_text(("Nueva grabación" if mode == "save" else "Sin grabación") if sel else "Sin grabación", 200, y + 46, 12, Color("#5a6a64"))
 		else:
 			_cassette(y + 8, "Cinta 0%d" % (i + 1), sel, false)
 			d_text(s["name"], 200, y + 26, 14, C_HI if sel else C_SOFT)
@@ -76,13 +108,12 @@ func _paint() -> void:
 	# Panel derecho
 	d_rect(480, 86, 160, 260, C_PANEL)
 	d_frame(480, 86, 160, 260, C_LINE)
-	d_text("Cintas disponibles", 494, 110, 11, C_MUTED)
-	d_text(str(tapes), 494, 152, 40, C_TEXT, A_L, true)
-	d_text("Grabar usa 1 cinta.", 494, 174, 11, C_SOFT)
+	d_text("Cintas disponibles" if mode == "save" else "Partidas grabadas", 494, 110, 11, C_MUTED)
+	d_text(str(tapes) if mode == "save" else str(slots.count(null) * -1 + 3), 494, 152, 40, C_TEXT, A_L, true)
+	d_text("Grabar usa 1 cinta." if mode == "save" else "Elige una cinta.", 494, 174, 11, C_SOFT)
 	d_rect(494, 190, 132, 0.5, C_LINE)
 	d_text("Elena grabó", 494, 212, 11, C_MUTED)
-	var quote := ["«No sé cuánto", "tiempo me queda.", "Que alguien termine", "lo que yo no pude.»"]
-	for i in quote.size():
+	for i in mini(quote.size(), 5):
 		d_text(quote[i], 494, 236 + i * 18, 12, C_TEXT)
 	d_text(msg, 494, 330, 11, C_AMBER)
-	d_hint([["confirm", "grabar (usa 1 cinta)"], ["cancel", "cancelar"]])
+	d_hint([["confirm", "grabar (usa 1 cinta)" if mode == "save" else "cargar"], ["cancel", "cancelar"]])

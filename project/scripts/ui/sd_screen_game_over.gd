@@ -4,11 +4,20 @@ extends SDScreen
 
 const ITEMS := ["Reintentar desde el guardado", "Cargar partida", "Menú principal"]
 var _t: float = 0.0
+var cause: String = "celador"
+var phrase: String = "«Todavía queda cinta. Inténtalo otra vez.»"
+var cause_text: String = "Causa: El Celador · Ala Médica"
+var slot_no: int = 2
 
 
 func _setup() -> void:
 	menu_count = ITEMS.size()
 	set_process(true)
+	if live():
+		var names := {"olvidado": "Un Olvidado", "susurrante": "Una Susurrante", "celador": "El Celador"}
+		cause_text = "Causa: %s · %s" % [names.get(cause, "Desconocida"), game().location]
+		phrase = preload("res://scripts/data.gd").death_phrase(cause)
+		slot_no = maxi(1, game().latest_slot())
 
 
 func _process(delta: float) -> void:
@@ -17,8 +26,21 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+func _on_back() -> void:
+	pass
+
+
 func _on_accept() -> void:
-	print("Game Over: ", ITEMS[selected])
+	if not live():
+		print("Game Over: ", ITEMS[selected])
+		return
+	match selected:
+		0: request("retry")
+		1:
+			var ls := SDScreenSave.new()
+			ls.mode = "load"
+			_open_subscreen(ls)
+		2: request("to_menu")
 
 
 func _paint() -> void:
@@ -29,8 +51,8 @@ func _paint() -> void:
 
 	d_text("Has muerto", 343, 103, 54, dark_red, A_C, true, 2.0)
 	d_text("Has muerto", 340, 100, 54, C_RED, A_C, true, 2.0)
-	d_text("Causa: El Celador · Ala Médica", 340, 126, 12, C_MUTED, A_C)
-	d_text("«Todavía queda cinta. Inténtalo otra vez.»", 340, 158, 13, Color("#b8a99a"), A_C)
+	d_text(cause_text, 340, 126, 12, C_MUTED, A_C)
+	d_text(phrase, 340, 158, 13, Color("#b8a99a"), A_C)
 
 	# Cinta rebobinando
 	d_line(314, 204, 366, 204, Color("#4a5258"), 2.0)
@@ -46,7 +68,7 @@ func _paint() -> void:
 	d_poly([230, 204, 244, 197, 244, 211], C_RED)
 	d_rect(240, 236, 200, 3, C_LINE)
 	d_rect(240, 236, 200.0 * _t, 3, C_RED)
-	d_text("Rebobinando cinta 02", 340, 258, 11, C_MUTED, A_C)
+	d_text("Rebobinando cinta 0%d" % slot_no, 340, 258, 11, C_MUTED, A_C)
 
 	# Opciones
 	for i in ITEMS.size():
