@@ -1,16 +1,21 @@
 class_name SDScreenOptions
 extends SDScreen
-## Pantalla de opciones: pestañas de Sonido, Controles y Pantalla con remapeo de teclas.
+## Pantalla de opciones: Sonido, Controles, Asignación (teclado y mando) y Pantalla.
 
-const TABS := ["Sonido", "Controles", "Pantalla"]
+const TABS := ["Sonido", "Controles", "Asignación", "Pantalla"]
 const PROMPT_MODES := ["Automático", "Teclado", "Mando"]
 const SAVE_PATH := "user://settings.cfg"
-const CTRL_ROWS := 4 # ajustes fijos de la pestaña Controles antes de la lista de teclas
 
 var tab: int = 0
 var _snapshot: Dictionary = {} # ajustes al abrir (para "Volver")
-var _snapshot_keys: Dictionary = {}
-var listening_action: String = "" # Acción esperando nueva tecla
+var _snapshot_ctrl: Dictionary = {}
+var listening_id: String = "" # acción esperando una nueva tecla o botón
+var listening_col: int = 0 # 0 = teclado, 1 = mando
+var bind_col: int = 0 # columna activa en la pestaña Asignación
+var _listen_time: float = 0.0
+var _msg: String = ""
+var _msg_time: float = 0.0
+var _acts: Array = [] # acciones que existen en el InputMap
 
 # Estado de configuración
 var settings := {
@@ -31,49 +36,75 @@ var settings := {
 	"subtitles": true,
 }
 
-# Teclas configurables (accion_input_map -> etiqueta)
-var keybinds := [
-	{"action": "interact", "label": "Interactuar", "key": "E", "pad": "interact"},
-	{"action": "run", "label": "Correr", "key": "Shift", "pad": "run"},
-	{"action": "aim", "label": "Apuntar arma", "key": "Ctrl", "pad": "aim"},
-	{"action": "inventory", "label": "Inventario", "key": "Tab", "pad": "inv"},
-	{"action": "map", "label": "Mapa", "key": "M", "pad": "map"},
-]
 
-
-## Aplica al arrancar el juego lo guardado en user://settings.cfg (teclas, volumen, pantalla, iconos).
+## Aplica al arrancar el juego lo guardado en user://settings.cfg (teclas, botones del mando, volumen, pantalla, iconos).
+## Llamar una vez al inicio, igual que antes.
 static func apply_saved() -> void:
+	SDControls.ensure_loaded()
+	SDControls.apply_all()
 	var o := SDScreenOptions.new()
 	o._load_settings()
-	if FileAccess.file_exists(SAVE_PATH):
-		o._apply_keybinds_to_input_map()
 	o._apply_settings()
 	o.free()
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and not SDScreen.demo_mode:
+		SDWeaponSwitch.install(tree)
 
 
 func _setup() -> void:
+	SDControls.ensure_loaded()
+	SDControls.apply_all()
 	_load_settings()
 	_apply_settings()
 	_snapshot = settings.duplicate(true)
-	_snapshot_keys = _keys_dict()
+	_snapshot_ctrl = SDControls.snapshot()
+	_acts = SDControls.visible_defs()
+	bind_col = 1 if using_pad() else 0
 	_update_menu_count()
 	grab_focus()
 
 
-## Filas de ajustes de la pestaña actual (sin contar los 2 botones del final).
+func _process(delta: float) -> void:
+	super._process(delta)
+	if _msg_time > 0.0:
+		_msg_time = maxf(0.0, _msg_time - delta)
+		if _msg_time <= 0.0:
+			_msg = ""
+		queue_redraw()
+	if listening_id != "" and listening_col == 1:
+		_listen_time -= delta
+		if _listen_time <= 0.0:
+			listening_id = ""
+			_toast("Tiempo agotado: no se cambió el botón.")
+		queue_redraw()
+
+
+func _toast(text: String) -> void:
+	_msg = text
+	_msg_time = 4.0
+	queue_redraw()
+
+
+## Filas de ajustes de la pestaña actual (sin contar los botones del final).
 func _rows() -> int:
 	match tab:
 		0:
 			return 4
 		1:
-			return CTRL_ROWS + keybinds.size()
+			return 4
+		2:
+			return _acts.size()
 		_:
 			return 4
 
 
-## Las filas más 2 botones: Confirmar (índice _rows()) y Volver (_rows() + 1).
+## Botones del final: Confirmar y Volver (y Restablecer en la pestaña Asignación).
+func _btn_count() -> int:
+	return 3 if tab == 2 else 2
+
+
 func _update_menu_count() -> void:
-	menu_count = _rows() + 2
+	menu_count = _rows() + _btn_count()
 	selected = clampi(selected, 0, menu_count - 1)
 
 
@@ -84,19 +115,9 @@ func _change_tab(delta_tab: int) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	# Si estamos escuchando una nueva tecla para remapeo
-	if listening_action != "":
-		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode != KEY_ESCAPE:
-				var key_str := OS.get_keycode_string(event.keycode)
-				for kb in keybinds:
-					if kb["action"] == listening_action:
-						kb["key"] = key_str
-						_rebind_key_in_input_map(str(kb["action"]), event.keycode)
-						break
-			listening_action = ""
-			accept_event()
-			queue_redraw()
+	# Esperando una tecla o un botón nuevo
+	if listening_id != "":
+		_handle_listening(event)
 		return
 
 	# Cancelar / volver sin guardar (Esc o botón B del mando)
@@ -105,7 +126,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		return
 
-	# Cambiar de pestaña con Q / E en teclado o LB / RB en mando
+	# Cambiar de pestaña con Q / E en teclado o LB / RB (L1 / R1) en mando
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_Q:
 			_change_tab(-1)
@@ -133,28 +154,32 @@ func _gui_input(event: InputEvent) -> void:
 	super._gui_input(event)
 
 
-func _rebind_key_in_input_map(action_name: String, keycode: Key) -> void:
-	if not InputMap.has_action(action_name):
+## Captura la nueva tecla (columna Teclado) o el nuevo botón / gatillo (columna Mando).
+func _handle_listening(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+		listening_id = ""
+		_toast("Asignación cancelada.")
+		accept_event()
 		return
-	for existing in InputMap.action_get_events(action_name):
-		if existing is InputEventKey:
-			InputMap.action_erase_event(action_name, existing)
-	var new_ev := InputEventKey.new()
-	new_ev.keycode = keycode
-	new_ev.physical_keycode = keycode
-	InputMap.action_add_event(action_name, new_ev)
+	if listening_col == 0:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var kc: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+			if kc != KEY_NONE:
+				_finish_listening(SDControls.set_key(listening_id, kc))
+				accept_event()
+	else:
+		var tok: String = SDControls.token_from_event(event)
+		if tok != "":
+			_finish_listening(SDControls.set_pad(listening_id, tok))
+			accept_event()
 
 
-func _apply_keybinds_to_input_map() -> void:
-	for kb in keybinds:
-		var action_name: String = str(kb["action"])
-		var key_text: String = str(kb["key"])
-		if not InputMap.has_action(action_name):
-			continue
-		var primary_token: String = key_text.split("/")[0].strip_edges()
-		var kc: Key = OS.find_keycode_from_string(primary_token)
-		if kc != KEY_NONE:
-			_rebind_key_in_input_map(action_name, kc)
+func _finish_listening(swapped: String) -> void:
+	listening_id = ""
+	if swapped != "":
+		_toast("Intercambiado con «%s»." % swapped)
+	else:
+		_toast("Asignado.")
 
 
 func _on_move(dx: int, dy: int) -> void:
@@ -162,23 +187,33 @@ func _on_move(dx: int, dy: int) -> void:
 		selected = posmod(selected + dy, menu_count)
 	if dx != 0:
 		if selected >= _rows():
-			selected = _rows() + posmod(selected - _rows() + dx, 2) # alternar entre Confirmar y Volver
+			selected = _rows() + posmod(selected - _rows() + dx, _btn_count()) # alternar entre botones
+		elif tab == 2:
+			bind_col = clampi(bind_col + dx, 0, 1) # Teclado <-> Mando
 		else:
 			_adjust_current(dx)
 
 
 func _on_accept() -> void:
-	if selected == _rows():
+	var n_rows: int = _rows()
+	if selected == n_rows:
 		_confirm()
 		return
-	if selected == _rows() + 1:
+	if selected == n_rows + 1:
 		_cancel()
 		return
-	if tab == 1 and selected >= CTRL_ROWS:
-		if using_pad():
-			return # los botones del mando son fijos
-		var kb: Dictionary = keybinds[selected - CTRL_ROWS]
-		listening_action = str(kb["action"])
+	if selected == n_rows + 2:
+		SDControls.reset_defaults()
+		_toast("Controles restablecidos a los valores por defecto.")
+		return
+	if tab == 2:
+		var d: Dictionary = _acts[selected]
+		if bind_col == 1 and str(d["pad"]) == "":
+			_toast("El movimiento usa el stick izquierdo y la cruceta (fijo).")
+			return
+		listening_id = str(d["id"])
+		listening_col = bind_col
+		_listen_time = 6.0
 	else:
 		_adjust_current(1)
 
@@ -199,7 +234,7 @@ func _adjust_current(dir: int) -> void:
 				3:
 					settings["prompt_mode"] = posmod(settings["prompt_mode"] + dir, 3)
 					SDScreen.prompt_override = settings["prompt_mode"]
-		2: # Pantalla
+		3: # Pantalla
 			match selected:
 				0:
 					settings["fullscreen"] = not settings["fullscreen"]
@@ -212,15 +247,8 @@ func _adjust_current(dir: int) -> void:
 	_apply_settings()
 
 
-func _keys_dict() -> Dictionary:
-	var d: Dictionary = {}
-	for kb in keybinds:
-		d[kb["action"]] = kb["key"]
-	return d
-
-
 func _dirty() -> bool:
-	return settings.hash() != _snapshot.hash() or _keys_dict().hash() != _snapshot_keys.hash()
+	return settings.hash() != _snapshot.hash() or SDControls.snapshot().hash() != _snapshot_ctrl.hash()
 
 
 func _set_bus(bus_name: String, pct: int) -> void:
@@ -253,16 +281,13 @@ func _load_settings() -> void:
 		return
 	for k in settings.keys():
 		settings[k] = cfg.get_value("settings", k, settings[k])
-	for kb in keybinds:
-		kb["key"] = cfg.get_value("keys", kb["action"], kb["key"])
 
 
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()
 	for k in settings.keys():
 		cfg.set_value("settings", k, settings[k])
-	for kb in keybinds:
-		cfg.set_value("keys", kb["action"], kb["key"])
+	SDControls.save_to(cfg)
 	cfg.save(SAVE_PATH)
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree != null and not SDScreen.demo_mode:
@@ -273,7 +298,7 @@ func _save_settings() -> void:
 
 ## Confirmar: aplica, guarda en disco y vuelve a la pantalla anterior.
 func _confirm() -> void:
-	_apply_keybinds_to_input_map()
+	SDControls.apply_all()
 	_apply_settings()
 	_save_settings()
 	queue_free()
@@ -282,9 +307,7 @@ func _confirm() -> void:
 ## Volver: descarta lo que no se confirmó, restaura lo anterior y vuelve.
 func _cancel() -> void:
 	settings = _snapshot.duplicate(true)
-	for kb in keybinds:
-		kb["key"] = _snapshot_keys.get(kb["action"], kb["key"])
-	_apply_keybinds_to_input_map()
+	SDControls.restore(_snapshot_ctrl)
 	_apply_settings()
 	queue_free()
 
@@ -320,20 +343,31 @@ func _paint() -> void:
 	match tab:
 		0: _paint_sound()
 		1: _paint_controls()
-		2: _paint_display()
+		2: _paint_assign()
+		3: _paint_display()
 
-	# Botones Confirmar / Volver
+	# Botones
 	var n_rows: int = _rows()
+	if tab == 2:
+		_draw_button(300, 356, 110, "Restablecer", selected == n_rows + 2)
 	_draw_button(420, 356, 110, "Confirmar", selected == n_rows)
 	_draw_button(540, 356, 100, "Volver", selected == n_rows + 1)
-	if _dirty():
+	if _msg != "":
+		d_text(_msg, 40, 372, 11, C_GREEN)
+	elif _dirty():
 		d_text("Cambios sin confirmar", 40, 372, 11, C_AMBER)
 
 	# Pie de pantalla
-	if listening_action != "":
-		d_text("Pulsa una tecla para asignar (Esc para cancelar)...", 40, 394, 11, C_AMBER)
+	if listening_id != "":
+		if listening_col == 0:
+			d_text("Pulsa la nueva tecla (Esc para cancelar)...", 40, 394, 11, C_AMBER)
+		else:
+			d_text("Pulsa el botón o gatillo del mando (%d s)... Esc en teclado cancela." % int(ceil(_listen_time)), 40, 394, 11, C_AMBER)
 	else:
-		var pairs: Array = [["navv", "navegar"], ["navh", "ajustar"], ["cancel", "volver sin guardar"]]
+		var pairs: Array = [["navv", "navegar"], ["navh", "ajustar"]]
+		if tab == 2:
+			pairs = [["navv", "navegar"], ["navh", "teclado / mando"], ["confirm", "cambiar"]]
+		pairs.append(["cancel", "volver sin guardar"])
 		if using_pad():
 			pairs.append(["pause", "confirmar"])
 		d_hint(pairs, 40.0, A_L, 394.0)
@@ -388,26 +422,55 @@ func _paint_controls() -> void:
 	_draw_toggle_option(2, 176, "Apuntado automático", "Activado" if settings["auto_aim"] else "Desactivado")
 	_draw_toggle_option(3, 206, "Iconos de botones", PROMPT_MODES[settings["prompt_mode"]])
 
+	# Resumen de los controles actuales (según el dispositivo en uso)
 	d_rect(66, 240, 548, 0.5, C_LINE)
-	if using_pad():
-		d_text("Botones del mando: %s (asignación fija)" % pad_name(), 66, 254, 11, C_MUTED)
-	else:
-		d_text("Asignación de teclas (Enter para cambiar)", 66, 254, 11, C_MUTED)
+	d_text("Controles actuales: %s" % pad_name(), 66, 256, 11, C_MUTED)
+	var fam: String = _pad_family() if using_pad() else ""
+	var shown: Array = []
+	for d in _acts:
+		if str(d["pad"]) != "":
+			shown.append(d)
+	for i in shown.size():
+		var d: Dictionary = shown[i]
+		var x: float = 66 + (0 if i < 5 else 1) * 290
+		var y: float = 276 + (i if i < 5 else i - 5) * 16
+		var value: String = SDControls.pad_label(str(d["id"]), fam) if using_pad() else SDControls.key_label(str(d["id"]))
+		d_text(str(d["label"]), x, y, 11, C_SOFT)
+		d_text(value, x + 250, y, 11, C_TEXT, A_R)
+	if shown.is_empty():
+		d_text("No se encontraron acciones en el InputMap.", 66, 280, 11, C_MUTED)
 
-	for i in keybinds.size():
-		var idx: int = CTRL_ROWS + i
-		var y: float = 260 + i * 17
-		var kb: Dictionary = keybinds[i]
-		var sel: bool = _draw_row_bg(idx, y, 16.0)
-		var is_listening: bool = (listening_action == str(kb["action"]))
-		d_text(str(kb["label"]), 66, y + 12, 12, C_HI if sel else C_SOFT)
-		var key_label: String = str(kb["key"])
-		if using_pad():
-			key_label = btn(str(kb["pad"]))
-		if is_listening:
-			key_label = "[ Pulsa tecla... ]"
-		var col: Color = C_RED if is_listening else (C_AMBER if sel else C_TEXT)
-		d_text(key_label, 616, y + 12, 12, col, A_R)
+
+func _paint_assign() -> void:
+	# Cabecera de columnas
+	d_text("Acción", 66, 126, 11, C_MUTED)
+	var hot_k: bool = (bind_col == 0)
+	d_text("Teclado", 400, 126, 11, C_AMBER if hot_k else C_MUTED, A_C)
+	d_text("Mando · %s" % (pad_name() if using_pad() else "no conectado"), 545, 126, 11, C_AMBER if not hot_k else C_MUTED, A_C)
+	d_rect(345.0 if hot_k else 490.0, 129, 110, 1.0, C_AMBER)
+	var fam: String = _pad_family() if using_pad() else "xbox"
+	for i in _acts.size():
+		var d: Dictionary = _acts[i]
+		var y: float = 134 + i * 16
+		var sel: bool = _draw_row_bg(i, y, 15.0)
+		d_text(str(d["label"]), 66, y + 12, 12, C_HI if sel else C_SOFT)
+		for c in 2:
+			var cx: float = 400 if c == 0 else 545
+			var is_listening: bool = (listening_id == str(d["id"]) and listening_col == c)
+			var fixed: bool = (c == 1 and str(d["pad"]) == "")
+			var txt: String
+			if is_listening:
+				txt = "[ Pulsa tecla ]" if c == 0 else "[ Pulsa botón ]"
+			elif c == 0:
+				txt = SDControls.key_label(str(d["id"]))
+			else:
+				txt = SDControls.pad_label(str(d["id"]), fam)
+			var col: Color = C_RED if is_listening else (C_MUTED if fixed else (C_AMBER if (sel and c == bind_col) else C_TEXT))
+			if sel and c == bind_col:
+				d_frame(cx - 65, y, 130, 15, C_AMBER if not fixed else C_MUTED, 1.0)
+			d_text(txt, cx, y + 12, 12, col, A_C)
+	if _acts.is_empty():
+		d_text("No se encontraron acciones en el InputMap.", 66, 150, 12, C_MUTED)
 
 
 func _paint_display() -> void:

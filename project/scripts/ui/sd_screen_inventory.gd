@@ -1,6 +1,6 @@
 class_name SDScreenInventory
 extends SDScreen
-## Inventario de 8 casillas (2x4). Flechas: mover · Enter: usar · C: combinar · X: descartar · V: examinar · 1/2/3: arma.
+## Inventario de 8 casillas (2x4). Flechas: mover · Enter: usar · C: combinar · X: descartar · V: examinar · 1/2/3: arma · Q/E (L1/R1): página de armas.
 
 var hp: int = 55
 var msg: String = ""
@@ -159,8 +159,21 @@ func _discard() -> void:
 		msg = "No puedes descartar este objeto."
 
 
+## Q / E en teclado, L1 / R1 (LB / RB) en mando: cambian entre "Objetos" y "Armas".
+func _tab_pressed(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.physical_keycode == KEY_Q or event.physical_keycode == KEY_E
+	if event is InputEventJoypadButton and event.pressed:
+		return event.button_index == JOY_BUTTON_LEFT_SHOULDER or event.button_index == JOY_BUTTON_RIGHT_SHOULDER
+	return false
+
+
 func _gui_input(event: InputEvent) -> void:
 	if _subscreen != null:
+		return
+	if _tab_pressed(event):
+		_open_subscreen(SDScreenWeapons.new())
+		accept_event()
 		return
 	if event is InputEventKey and event.pressed and not event.echo and live():
 		match event.physical_keycode:
@@ -262,6 +275,10 @@ func _paint() -> void:
 	var col_state: Color = state_color(pct)
 	d_rect(0, 0, 680, 400, C_BG)
 	d_title("Inventario", 40, 56, 30, C_TEXT, A_L, 1.0)
+	d_text("Objetos", 250, 50, 13, C_HI)
+	d_rect(250, 56, 60, 1.5, C_RED)
+	d_text("Armas", 340, 50, 13, C_MUTED)
+	d_text("%s: armas" % btn("tabs"), 640, 52, 11, C_MUTED, A_R)
 	d_rect(40, 66, 600, 1.5, C_RED_D)
 
 	# Panel de estado
@@ -292,7 +309,7 @@ func _paint() -> void:
 	d_text(wname, 52, 222, 12, C_TEXT)
 	d_text(l1, 52, 238, 11, C_SOFT)
 	d_text(l2, 52, 253, 11, C_SOFT)
-	d_text("[1] [2] [3] cambiar", 52, 268, 10, C_MUTED)
+	d_text("%s / %s cambiar" % [btn("weapon_prev"), btn("weapon_next")] if using_pad() else "[1] [2] [3] cambiar", 52, 268, 10, C_MUTED)
 	d_text("Ubicación", 52, 288, 11, C_MUTED)
 	d_text(where, 52, 304, 12, C_TEXT)
 	d_text("Cintas", 52, 332, 11, C_MUTED)
@@ -355,4 +372,4 @@ func _paint() -> void:
 	_button(508, 290, "Usar", not combining)
 	_button(372, 324, "Combinar [C]", combining)
 	_button(508, 324, "Descartar [X]")
-	d_hint([["nav", "mover"], ["confirm", "usar"], ["cancel", "volver"]])
+	d_hint([["nav", "mover"], ["confirm", "usar"], ["tabs", "armas"], ["cancel", "volver"]])
