@@ -7,12 +7,21 @@ signal prompt_changed(text)
 const Data = preload("res://scripts/data.gd")
 const Assets = preload("res://scripts/assets.gd")
 
+const LUCIA_DIR := "res://assets/characters/lucia/"
+# nombre interno -> posibles nombres de archivo (acepta guion bajo, espacios y mayúsculas distintas)
 const ANIM_FILES := {
-    "idle": "res://assets/characters/lucia/Idle.fbx",
-    "walk": "res://assets/characters/lucia/caminar.fbx",
-    "run": "res://assets/characters/lucia/run.fbx",
-    "aim": "res://assets/characters/lucia/aim.fbx",
+    "idle": ["Idle.fbx", "idle.fbx"],
+    "walk": ["caminar.fbx", "Walk.fbx", "walk.fbx"],
+    "run": ["run.fbx", "Run.fbx"],
+    "aim": ["Pistol_Idle.fbx", "Pistol Idle.fbx", "pistol_idle.fbx", "pistol idle.fbx", "aim.fbx"],   # sujetar/apuntar el arma
+    "back": ["Backward_Right_Turn.fbx", "Backward Right Turn.fbx", "backward_right_turn.fbx", "backward right turn.fbx", "Walking_Backward_Arc_Right.fbx", "Walking Backward Arc Right.fbx", "walking_backward_arc_right.fbx", "walking backward arc right.fbx", "Backwards_Rifle_Walk.fbx", "Backwards Rifle Walk.fbx", "backwards_rifle_walk.fbx", "backwards rifle walk.fbx"],
+    "dying": ["Dying.fbx", "dying.fbx"],
+    "hurt": ["Injured_Walking.fbx", "Injured Walking.fbx", "injured_walking.fbx", "injured walking.fbx"],   # caminar herida
 }
+const LOW_HP_RATIO := 0.35   # por debajo de este % de vida camina herida (igual que el latido del HUD)
+# Ajuste fino del arma respecto a las manos (x = derecha, y = arriba, z = adelante, en metros).
+const WEAPON_HAND_OFFSET := Vector3(0.0, 0.03, -0.05)
+const ONE_SHOT_ANIMS := ["dying"]   # se reproducen una vez y se quedan en el último cuadro
 const TARGET_HEIGHT := 2.2    # altura de Lucía en metros (las puertas miden 2.3)
 const HEIGHT_K := TARGET_HEIGHT / 1.70   # factor para alturas de linterna, arma y disparo
 const WALK_SPEED := 2.3
@@ -47,6 +56,7 @@ const FOOT_SOLE_OFFSET := 0.07   # distancia hueso del pie -> suela (solo si el 
 const FOOT_EXTRA_LIFT := 0.0     # ajuste fino manual en metros (positivo = sube el modelo, negativo = lo baja)
 const FOOT_CALIB_START := 0.25   # segundos a esperar tras cambiar de animación (deja pasar la mezcla)
 const FOOT_CALIB_END := 1.1      # segundos durante los que se mide el punto más bajo de los pies
+var hand_bones: PackedInt32Array = PackedInt32Array()
 var foot_bones: PackedInt32Array = PackedInt32Array()
 var foot_extra: float = 0.0
 var base_vis_y: float = 0.0
@@ -117,6 +127,7 @@ func _build_visual() -> void:
     skeleton = _find_skeleton(model)
     base_vis_y = visual.position.y
     _find_foot_bones()
+    _find_hand_bones()
     _load_animations()
 
 
@@ -147,6 +158,31 @@ func _find_foot_bones() -> void:
         foot_bones = foot
 
 
+# Huesos de las manos (muñecas): el arma se coloca entre ellos.
+func _find_hand_bones() -> void:
+    hand_bones = PackedInt32Array()
+    if skeleton == null:
+        return
+    for b in skeleton.get_bone_count():
+        var n := skeleton.get_bone_name(b).to_lower()
+        if n.ends_with("righthand") or n.ends_with("lefthand"):
+            hand_bones.append(b)
+
+
+# Coloca el arma (y la boca del cañón) donde están las manos de Lucía en la animación actual.
+func _follow_hand() -> void:
+    if weapon_node == null or not weapon_node.visible or skeleton == null or hand_bones.is_empty():
+        return
+    var inv: Transform3D = global_transform.affine_inverse()
+    var sum := Vector3.ZERO
+    for b in hand_bones:
+        sum += inv * (skeleton.global_transform * skeleton.get_bone_global_pose(b).origin)
+    var hand: Vector3 = sum / float(hand_bones.size()) + WEAPON_HAND_OFFSET
+    var len_w: float = float(Data.weapons()[Game.weapon]["len"])
+    weapon_node.position = Vector3(hand.x, hand.y, hand.z - len_w * 0.4)
+    muzzle.position = Vector3(hand.x, hand.y, hand.z - len_w * 0.9 - 0.05)
+
+
 # Altura (en el espacio del jugador) del punto más bajo de los pies en la pose actual.
 func _lowest_foot_y() -> float:
     var inv: Transform3D = global_transform.affine_inverse()
@@ -159,6 +195,7 @@ func _lowest_foot_y() -> float:
 
 # Mantiene las suelas de Lucía exactamente sobre el piso (y = 0) en cada animación.
 func _process(delta: float) -> void:
+    _follow_hand()
     if dead or skeleton == null or visual == null or foot_bones.is_empty() or cur_anim == "":
         return
     if cur_anim != calib_anim:
@@ -280,15 +317,26 @@ func _strip_root_motion(a: Animation) -> void:
                     a.track_set_key_value(t, k, Vector3(first.x, v.y, first.z))
 
 
+func _resolve_anim_path(names: Array) -> String:
+    for n in names:
+        var path: String = LUCIA_DIR + str(n)
+        if ResourceLoader.exists(path):
+            return path
+    return ""
+
+
 func _load_animations() -> void:
     var lib := AnimationLibrary.new()
     for key in ANIM_FILES.keys():
-        var a := _get_animation(ANIM_FILES[key])
-        if a == null:
-            if key != "aim":
-                push_warning("No se pudo cargar la animación: " + ANIM_FILES[key])
+        var path := _resolve_anim_path(ANIM_FILES[key])
+        if path == "":
+            push_warning("Lucía: no encuentro el FBX de la animación '" + key + "' en " + LUCIA_DIR + " (busqué: " + ", ".join(ANIM_FILES[key]) + ")")
             continue
-        a.loop_mode = Animation.LOOP_LINEAR
+        var a := _get_animation(path)
+        if a == null:
+            push_warning("Lucía: el archivo " + path + " no contiene una animación válida")
+            continue
+        a.loop_mode = Animation.LOOP_NONE if ONE_SHOT_ANIMS.has(key) else Animation.LOOP_LINEAR
         _retarget_tracks(a)
         _strip_root_motion(a)
         lib.add_animation(key, a)
@@ -296,10 +344,10 @@ func _load_animations() -> void:
     _play("idle")
 
 
-func _play(anim_name: String, spd: float = 1.0) -> void:
+func _play(anim_name: String, spd: float = 1.0, force: bool = false) -> void:
     if anim == null or not anim.has_animation("game/" + anim_name):
         return
-    if cur_anim != anim_name:
+    if force or cur_anim != anim_name:
         cur_anim = anim_name
         anim.play("game/" + anim_name, 0.2)
     anim.speed_scale = spd
@@ -398,12 +446,17 @@ func _physics_process(delta: float) -> void:
         if step_t <= 0.0:
             step_t = 0.32 if running else 0.55
             Game.sfx("step", -14.0, randf_range(0.9, 1.1))
-        if running and spd > 0.0:
+        var hurt: bool = Game.hp < Game.max_hp * LOW_HP_RATIO and anim != null and anim.has_animation("game/hurt")
+        if hurt and spd > 0.0:
+            _play("hurt", clampf(spd / WALK_SPEED, 0.6, 1.6))
+        elif running and spd > 0.0:
             _play("run", 1.0)
+        elif spd < 0.0 and anim != null and anim.has_animation("game/back"):
+            _play("back", clampf(absf(spd) / BACK_SPEED, 0.5, 1.3))
         else:
             _play("walk", clampf(absf(spd) / WALK_SPEED, 0.5, 1.3))
     else:
-        _play("aim" if (aiming and anim != null and anim.has_animation("game/aim")) else "idle")
+        _play("aim" if ((aiming or reloading) and anim != null and anim.has_animation("game/aim")) else "idle")
 
     _update_weapon()
 
@@ -463,7 +516,7 @@ func _update_weapon() -> void:
     if w.get("melee", false):
         visible_w = fire_t > 0.2 or aiming
     weapon_node.visible = visible_w
-    if visible_w:
+    if visible_w and hand_bones.is_empty():
         var len_w: float = float(w["len"])
         weapon_node.position = Vector3(0.2, 1.28 * HEIGHT_K, -0.2 - len_w * 0.4)
         muzzle.position = Vector3(0.2, 1.28 * HEIGHT_K, -0.25 - len_w * 0.9)
@@ -572,9 +625,14 @@ func _die(cause: String) -> void:
     aiming = false
     if weapon_node != null:
         weapon_node.visible = false
-    var tw := create_tween()
-    tw.tween_property(visual, "rotation:x", -PI * 0.5, 0.8)
-    await get_tree().create_timer(1.6).timeout
+    var wait: float = 1.6
+    if anim != null and anim.has_animation("game/dying"):
+        _play("dying", 1.0, true)
+        wait = clampf(anim.get_animation("game/dying").length, 1.6, 3.5) + 0.5
+    else:
+        var tw := create_tween()
+        tw.tween_property(visual, "rotation:x", -PI * 0.5, 0.8)
+    await get_tree().create_timer(wait).timeout
     died.emit(cause)
 
 
