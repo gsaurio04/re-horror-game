@@ -56,22 +56,26 @@ const KB_LABELS := {
 	"confirm": "Enter", "cancel": "Esc", "nav": "Flechas", "navh": "←→", "navv": "↑↓",
 	"prev": "Q", "next": "E", "tabs": "Q / E", "map": "M", "inv": "Tab",
 	"aim": "Ctrl", "run": "Shift", "pause": "Esc", "interact": "E",
+	"shoot": "Espacio", "reload": "R", "weapon_prev": "Z", "weapon_next": "X",
 }
 const PAD_LABELS := {
 	"xbox": {
 		"confirm": "A", "cancel": "B", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
 		"prev": "LB", "next": "RB", "tabs": "LB / RB", "map": "Back", "inv": "Y",
 		"aim": "LT", "run": "B", "pause": "Start", "interact": "A",
+		"shoot": "RT", "reload": "X", "weapon_prev": "LB", "weapon_next": "RB",
 	},
 	"ps": {
 		"confirm": "Cruz", "cancel": "Círculo", "nav": "D-pad", "navh": "D-pad ←→", "navv": "D-pad ↑↓",
-		"prev": "L1", "next": "R1", "tabs": "L1 / R1", "map": "Touchpad", "inv": "Triángulo",
+		"prev": "L1", "next": "R1", "tabs": "L1 / R1", "map": "Share", "inv": "Triángulo",
 		"aim": "L2", "run": "Círculo", "pause": "Options", "interact": "Cruz",
+		"shoot": "R2", "reload": "Cuadrado", "weapon_prev": "L1", "weapon_next": "R1",
 	},
 	"nintendo": {
 		"confirm": "B", "cancel": "A", "nav": "Cruceta", "navh": "Cruceta ←→", "navv": "Cruceta ↑↓",
 		"prev": "L", "next": "R", "tabs": "L / R", "map": "-", "inv": "X",
 		"aim": "ZL", "run": "A", "pause": "+", "interact": "B",
+		"shoot": "ZR", "reload": "Y", "weapon_prev": "L", "weapon_next": "R",
 	},
 }
 
@@ -91,6 +95,8 @@ func _ready() -> void:
 	if not Input.joy_connection_changed.is_connected(_on_joy_changed):
 		Input.joy_connection_changed.connect(_on_joy_changed)
 	_setup()
+	if not transparent:
+		add_to_group("sd_menu") # el cambio de arma con L1 / R1 se ignora mientras haya un menú abierto
 	if focus_mode != Control.FOCUS_NONE:
 		grab_focus()
 	queue_redraw()
@@ -278,6 +284,9 @@ static func pad_name() -> String:
 
 ## Nombre del botón/tecla para una acción lógica, según el dispositivo activo.
 static func btn(key: String) -> String:
+	var live: String = SDControls.label_for_logical(key, using_pad(), _pad_family() if using_pad() else "")
+	if live != "":
+		return live
 	if using_pad():
 		var fam: Dictionary = PAD_LABELS[_pad_family()]
 		return str(fam.get(key, key))
