@@ -237,7 +237,7 @@ docs(gdd): definir reglas de guardado con cintas
 
 ## Créditos y licencias
 
-- **Diseño, guion y programación:** equipo de San Dimas. *(Añade aquí los nombres.)*
+- **Diseño, guion y programación:** equipo de San Dimas. *(Gino Cova y Geremmy Ferrer)*
 - **Modelo y animaciones de Lucía:** [Mixamo](https://www.mixamo.com/) (Adobe). Revisa sus términos de uso antes de distribuir el juego.
 - **Efectos de sonido:** sintetizados por código; sin muestras de terceros.
 - **Motor:** [Godot Engine](https://godotengine.org/) (licencia MIT).
