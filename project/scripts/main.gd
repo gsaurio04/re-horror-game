@@ -209,12 +209,15 @@ func _input(event: InputEvent) -> void:
 			else:
 				return
 			get_viewport().set_input_as_handled()
+<<<<<<< HEAD
 		S.CUTSCENE:
 			# Se puede saltar con cualquier tecla/clic, pero no en el primer segundo (por la tecla de interactuar).
 			if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton):
 				if Time.get_ticks_msec() - cutscene_start > 1200:
 					_end_cutscene()
 					get_viewport().set_input_as_handled()
+=======
+>>>>>>> e557480ea7937fd4568dc2ff0c78060e57b7e7ea
 		S.OVERLAY:
 			var act := _overlay_action(overlay)
 			if act != "" and event.is_action_pressed(act) and not (screen != null and screen._subscreen != null):
@@ -263,6 +266,7 @@ func _on_action(a: String, arg: String = "") -> void:
 func _on_ui_request(what: String) -> void:
 	if what == "save" and state == S.PLAYING:
 		_open_overlay("save")
+<<<<<<< HEAD
 	elif what.begins_with("cutscene:"):
 		_play_cutscene(what.trim_prefix("cutscene:"))
 
@@ -339,6 +343,8 @@ func _end_cutscene() -> void:
 		world.player.block_t = 0.35
 	Game.event.emit("cutscene_done")
 	await _fade(0.0, 0.5)
+=======
+>>>>>>> e557480ea7937fd4568dc2ff0c78060e57b7e7ea
 
 
 func _on_doc_opened(doc_id: String) -> void:
