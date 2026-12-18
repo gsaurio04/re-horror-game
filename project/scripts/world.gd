@@ -306,11 +306,7 @@ func spawn_celador(at: Vector3) -> void:
 
 
 func spawn_mateo() -> Node3D:
-<<<<<<< HEAD
 	mateo = MateoScript.new()
-=======
-	mateo = Assets.model("mateo")
->>>>>>> e557480ea7937fd4568dc2ff0c78060e57b7e7ea
 	mateo.position = Vector3(1.6, 0, 0.8)
 	mateo.rotation.y = PI * 0.85
 	add_child(mateo)
@@ -323,11 +319,8 @@ func mateo_leave() -> void:
 	var dr = doors["d_vest_musica"]
 	var tw := create_tween()
 	mateo.rotation.y = -PI * 0.5
-<<<<<<< HEAD
 	if mateo.has_method("play_anim"):
 		mateo.call("play_anim", "walk", 1.3)
-=======
->>>>>>> e557480ea7937fd4568dc2ff0c78060e57b7e7ea
 	tw.tween_property(mateo, "position", Vector3(5.2, 0, 0), 2.2)
 	await tw.finished
 	dr.open_door()

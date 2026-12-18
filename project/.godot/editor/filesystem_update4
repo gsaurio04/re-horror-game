@@ -1,8 +1,5 @@
-res://scripts/ui/sd_screen.gd
-res://scripts/ui/sd_screen_options.gd
-res://scripts/ui/sd_controls.gd
-res://scripts/ui/sd_screen_inventory.gd
-res://scripts/ui/sd_screen_weapons.gd
+res://scenes/main.tscn
+res://shaders/ps1_post.gdshader
 res://scripts/main.gd
-res://scripts/player.gd
+res://scripts/interactable.gd
 res://scripts/world.gd
