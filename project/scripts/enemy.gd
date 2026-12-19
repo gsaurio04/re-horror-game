@@ -54,6 +54,7 @@ const ANIM_NAMES_CELADOR := {
 	"standup": ["Zombie_Stand_Up.fbx", "Zombie Stand Up.fbx", "zombie_stand_up.fbx"],
 }
 const CELADOR_SIZE_K := 1.1         # el Celador ya era alto (2.15 m): crece menos que los demás
+const CULL_DISTANCE := 18.0         # más lejos que esto (m) del jugador no se dibuja ni se anima
 const LOOP_ANIMS := ["idle", "walk", "run"]
 const ATTACK_ANIMS := ["attack", "bite", "bite2"]   # se elige una al azar en cada ataque
 const DEATH_ANIMS := ["death", "dying"]             # se elige una al azar al morir
@@ -108,6 +109,8 @@ var moving: bool = false
 
 # --- estado de animación esquelética ---
 var use_anim: bool = false
+var culled: bool = false
+var cull_t: float = 0.0
 var model_path: String = ""
 var anim_names: Dictionary = ANIM_NAMES
 var attack_anims: Array = ATTACK_ANIMS
@@ -452,7 +455,26 @@ func _lowest_foot_y() -> float:
 
 
 # Mantiene las suelas exactamente sobre el piso en idle / caminar / correr.
+# Un enemigo lejano no se ve desde ninguna cámara: se oculta y se detiene su animación (la IA sigue funcionando).
+func _update_culling() -> void:
+	if world == null or world.player == null or visual == null:
+		return
+	var far: bool = global_position.distance_to(world.player.global_position) > CULL_DISTANCE
+	if far == culled:
+		return
+	culled = far
+	visual.visible = not far
+	if anim != null:
+		anim.active = not far
+
+
 func _process(delta: float) -> void:
+	cull_t -= delta
+	if cull_t <= 0.0:
+		cull_t = 0.4
+		_update_culling()
+	if culled:
+		return
 	if not use_anim or not alive or body == null or skeleton == null or foot_bones.is_empty() or cur_anim == "":
 		return
 	if LOOP_ANIMS.has(cur_anim):

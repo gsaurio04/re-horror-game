@@ -13,6 +13,13 @@ const CUTSCENES := {
 const MUSIC_TITLE := "res://assets/audio/the_last_intake_record.mp3"
 const MUSIC_GAME := "res://assets/audio/midnight_rounds.mp3"
 
+# ---- Rendimiento ----
+# Los personajes tienen ~490 000 polígonos. Godot genera versiones simplificadas (LOD) al importar y las usa según
+# el tamaño en pantalla; esta cifra (en píxeles) decide cuánto se simplifica. Como el juego se dibuja a baja
+# resolución, se puede ser muy agresivo. Sube a 16 si aún va lento; baja a 2 si ves los modelos deformados.
+const MESH_LOD_THRESHOLD := 8.0
+const SHOW_FPS_IN_TITLE := true   # muestra los FPS en la barra de la ventana (útil para comparar equipos)
+
 enum S { INTRO, TITLE, PLAYING, OVERLAY, DEAD, END, CUTSCENE }
 
 var state: int = S.INTRO
@@ -31,6 +38,7 @@ var cutscene_ending: bool = false
 var music: AudioStreamPlayer
 var world: Node3D = null
 var heart_t: float = 0.0
+var fps_t: float = 0.0
 var current_music: String = ""
 
 
@@ -70,6 +78,7 @@ func _build_viewport() -> void:
 	viewport.audio_listener_enable_3d = true
 	viewport.msaa_3d = Viewport.MSAA_DISABLED
 	viewport.size = Vector2i(427, 240)
+	viewport.mesh_lod_threshold = MESH_LOD_THRESHOLD
 	sv_container.add_child(viewport)
 	var pl := CanvasLayer.new()
 	pl.layer = 1
@@ -223,6 +232,11 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if SHOW_FPS_IN_TITLE:
+		fps_t -= delta
+		if fps_t <= 0.0:
+			fps_t = 0.5
+			DisplayServer.window_set_title("Sanatorio San Dimas · %d FPS" % Engine.get_frames_per_second())
 	if state == S.PLAYING:
 		Game.play_time += delta
 		if Game.hp < 35.0 and Game.hp > 0.0:
@@ -250,6 +264,10 @@ func _on_action(a: String, arg: String = "") -> void:
 		"inventory", "map", "docs":
 			if state == S.OVERLAY:
 				_show_overlay(a)
+		"safe_open", "safe_cancel":
+			if state == S.OVERLAY and overlay == "safe":
+				_close_overlay()
+				Game.event.emit(a)
 		"to_menu":
 			_to_menu()
 		"retry":
@@ -265,6 +283,12 @@ func _on_ui_request(what: String) -> void:
 		_open_overlay("save")
 	elif what.begins_with("cutscene:"):
 		_play_cutscene(what.trim_prefix("cutscene:"))
+	elif what.begins_with("safe:"):
+		if state == S.PLAYING:
+			_open_overlay("safe", what.trim_prefix("safe:"))
+		else:
+			await get_tree().process_frame   # quien llamó aún no espera el evento
+			Game.event.emit("safe_cancel")
 
 
 # ------------------------------------------------------------ Escenas de video
@@ -370,6 +394,10 @@ func _show_overlay(which: String, arg: String = "") -> void:
 			var d := SDScreenDocuments.new()
 			d.start_id = arg
 			s = d
+		"safe":
+			var sf := SDScreenSafe.new()
+			sf.safe_id = arg
+			s = sf
 		"map":
 			var m := SDScreenMap.new()
 			m.world_ref = world

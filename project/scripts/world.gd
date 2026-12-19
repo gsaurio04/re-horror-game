@@ -547,6 +547,10 @@ func _update_lights() -> void:
 		var i := 0
 		for l in lights[id]:
 			l.visible = on
+			# Las sombras de luces omnidireccionales son carísimas: solo la luz principal de la sala actual las proyecta.
+			var want_shadow: bool = on and i == 0 and id == current_room
+			if l.shadow_enabled != want_shadow:
+				l.shadow_enabled = want_shadow
 			if on:
 				var base: float = l.get_meta("base")
 				var ph: float = l.get_meta("ph")

@@ -3,3 +3,6 @@ res://shaders/ps1_post.gdshader
 res://scripts/main.gd
 res://scripts/interactable.gd
 res://scripts/world.gd
+res://scripts/data.gd
+res://scripts/ui/sd_screen_inventory.gd
+res://scripts/enemy.gd

@@ -2,6 +2,8 @@ class_name SDScreenInventory
 extends SDScreen
 ## Inventario de 8 casillas (2x4). Flechas: mover · Enter: usar · C: combinar · X: descartar · V: examinar · 1/2/3: arma · Q/E (L1/R1): página de armas.
 
+const Data = preload("res://scripts/data.gd")
+
 var hp: int = 55
 var msg: String = ""
 var items: Array = []
@@ -59,6 +61,13 @@ func _make_item(it: Dictionary, info: Dictionary) -> Dictionary:
 			icon = "leaf" if it["id"] == "salvia" else "kit"
 			col = C_GREEN if it["id"] == "salvia" else C_RED
 			type_label = "Curación"
+	match str(it["id"]):
+		"retrato_a":
+			icon = "portrait_l"
+		"retrato_b":
+			icon = "portrait_r"
+		"retrato_completo":
+			icon = "portrait"
 	var qty := ""
 	if int(it["count"]) > 1:
 		qty = str(int(it["count"]))
@@ -121,7 +130,18 @@ func _on_accept() -> void:
 		"ammo":
 			msg = "Apunta y pulsa R para recargar."
 		_:
-			msg = "Úsala en el piano." if item["id"] == "partitura_7" else "Prueba a combinarla (C) con otro fragmento."
+			msg = _puzzle_hint(str(item["id"]))
+
+
+func _puzzle_hint(item_id: String) -> String:
+	match item_id:
+		"partitura_7":
+			return "Úsala en el piano."
+		"retrato_completo":
+			return "Prueba la combinación en la caja fuerte del vestíbulo."
+		"retrato_a", "retrato_b":
+			return "Falta la otra mitad. Prueba a combinarla (C) con ella."
+	return "Prueba a combinarla (C) con otro fragmento."
 
 
 func _combine(a: int, b: int) -> void:
@@ -143,6 +163,15 @@ func _combine(a: int, b: int) -> void:
 			g.sfx("pickup")
 			msg = "Unes los fragmentos: " + str(g.item_info(res)["name"])
 			return
+	var key: String = ia + "|" + ib if ia < ib else ib + "|" + ia
+	var made: String = str(Data.recipes().get(key, ""))
+	if made != "":
+		g.remove_item(ia)
+		g.remove_item(ib)
+		g.add_item(made)
+		g.sfx("pickup")
+		msg = "Unes las piezas: " + str(g.item_info(made)["name"])
+		return
 	msg = "Esos objetos no se pueden combinar."
 
 
@@ -253,10 +282,40 @@ func _icon(kind: String, cx: float, cy: float, col: Color) -> void:
 			d_rect(cx - 13, cy - 10, 26, 20, col)
 			d_rect(cx - 3, cy - 7, 6, 14, C_BG)
 			d_rect(cx - 7, cy - 3, 14, 6, C_BG)
+		"portrait":
+			# Hoja con esquina doblada y un retrato; las rayas de lápiz del fondo son el código del reverso.
+			d_polyline([cx - 13, cy - 16, cx + 6, cy - 16, cx + 13, cy - 9, cx + 13, cy + 16, cx - 13, cy + 16, cx - 13, cy - 16], col, 1.8)
+			d_polyline([cx + 6, cy - 16, cx + 6, cy - 9, cx + 13, cy - 9], col, 1.4)
+			d_disc(cx, cy - 6, 5, col)
+			d_poly([cx - 9, cy + 6, cx - 8, cy + 1, cx - 4, cy - 1, cx + 4, cy - 1, cx + 8, cy + 1, cx + 9, cy + 6], col)
+			for i in 4:
+				d_line(cx - 9 + i * 5.0, cy + 12, cx - 6 + i * 5.0, cy + 12, C_AMBER, 1.6)
+		"portrait_l":
+			_portrait_half(cx, cy, col, 1.0)
+		"portrait_r":
+			_portrait_half(cx, cy, col, -1.0)
 		"note":
 			d_disc(cx - 4, cy + 9, 4.5, col)
 			d_line(cx, cy + 9, cx, cy - 12, col, 2.0)
 			d_polyline(_quad(Vector2(cx, cy - 12), Vector2(cx + 8, cy - 9), Vector2(cx + 9, cy - 2)), col, 2.0)
+
+
+## Mitad de la hoja con el retrato, con el borde rasgado. mx = 1: mitad izquierda; mx = -1: la derecha (espejo).
+func _portrait_half(cx: float, cy: float, col: Color, mx: float) -> void:
+	var pts: Array = [-13, -16, 0, -16, 2, -10, -1, -4, 3, 2, 0, 8, 2, 13, 0, 16, -13, 16, -13, -16]
+	var out: Array = []
+	for i in range(0, pts.size(), 2):
+		out.append(cx + mx * float(pts[i]))
+		out.append(cy + float(pts[i + 1]))
+	d_polyline(out, col, 1.8)
+	# medio rostro (semicírculo) y medio busto
+	var head: Array = []
+	for k in 7:
+		var ang: float = PI * 0.5 + PI * float(k) / 6.0
+		head.append(cx + mx * (1.5 + cos(ang) * 5.0))
+		head.append(cy - 6.0 + sin(ang) * 5.0)
+	d_poly(head, col)
+	d_poly([cx - mx * 9.0, cy + 6, cx - mx * 8.0, cy + 1, cx - mx * 4.0, cy - 1, cx + mx * 1.5, cy - 1, cx + mx * 1.5, cy + 6], col)
 
 
 func _button(x: float, y: float, label: String, hot: bool = false) -> void:

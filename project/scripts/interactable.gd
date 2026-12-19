@@ -11,6 +11,8 @@ const DOC_SCALE := 1.7         # tamaño de documentos y partituras
 const WEAPON_SCALE := 1.2      # tamaño de las armas en el suelo
 const HOVER_HEIGHT := 0.3      # altura a la que flotan sobre el piso (metros)
 const TILT_FLAT := -50.0       # inclinación (grados) de papeles y partituras, para verlos desde cámaras bajas
+const PICKUP_LIGHT := false     # una luz por objeto es muy cara en equipos lentos; el halo ya basta para verlos
+const PICKUP_VIEW_DIST := 20.0  # más lejos que esto (m) del jugador, el objeto no se dibuja
 const HALO_SIZE := 1.1         # tamaño del halo brillante (metros)
 const HALO_STRENGTH := 0.55    # intensidad del halo (0 = sin halo)
 const SPARKLES := true         # chispas que flotan alrededor del objeto
@@ -36,6 +38,10 @@ var visual: Node3D
 var base_y: float = 0.0
 var t: float = 0.0
 var consumed: bool = false
+var opened: bool = false
+var cull_t: float = 0.0
+var door_pivot: Node3D
+var led_mat: StandardMaterial3D
 var halo: MeshInstance3D
 var glow_light: OmniLight3D
 var sway: bool = false
@@ -63,9 +69,12 @@ func setup(def: Dictionary, w: Node3D) -> void:
 		"pickup": _build_pickup()
 		"weapon": _build_weapon()
 		"doc": _build_doc()
+		"safe": _build_safe(def)
 
 
 func _glow(col: Color) -> void:
+	if not PICKUP_LIGHT:
+		return
 	glow_light = OmniLight3D.new()
 	glow_light.light_color = col
 	glow_light.light_energy = 1.1
@@ -188,6 +197,11 @@ func _build_pickup() -> void:
 	var flat: bool = false
 	if model_name != "":
 		body = Assets.model(model_name)
+	elif item_id.begins_with("retrato_"):
+		body = _portrait_piece()
+		scl = DOC_SCALE
+		tilt = TILT_FLAT
+		flat = true
 	else:
 		match type:
 			"key":
@@ -205,6 +219,14 @@ func _build_pickup() -> void:
 	_show(body, col, scl, tilt, flat)
 
 
+# Marco de madera con una foto sepia: así las mitades del retrato no se confunden con las partituras.
+func _portrait_piece() -> Node3D:
+	var root := Node3D.new()
+	root.add_child(_box_mesh(Vector3(0.26, 0.014, 0.2), Color(0.32, 0.2, 0.1)))
+	root.add_child(_box_mesh(Vector3(0.2, 0.016, 0.145), Color(0.75, 0.66, 0.5)))
+	return root
+
+
 func _build_weapon() -> void:
 	var w: Dictionary = Data.weapons()[weapon_id]
 	var body: Node3D = Assets.model(w["model"])
@@ -217,8 +239,143 @@ func _build_doc() -> void:
 	_show(body, GLOW_COLORS["doc"], DOC_SCALE, TILT_FLAT, true)
 
 
+# ---------------------------------------------------------------- Caja fuerte
+
+func _metal(col: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.metallic = 0.7
+	m.roughness = 0.45
+	return m
+
+
+func _safe_part(mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	return mi
+
+
+# La caja se construye con el frente hacia +Z; "rot" del dato la gira hacia la sala.
+func _build_safe(def: Dictionary) -> void:
+	rotation_degrees.y = float(def.get("rot", 0))
+	opened = Game.flag("safe_open:" + id)
+	var steel := _metal(Color(0.17, 0.18, 0.2))
+	var steel_light := _metal(Color(0.27, 0.28, 0.3))
+	var brass := _metal(Color(0.7, 0.55, 0.2))
+	# cuerpo
+	var body := BoxMesh.new()
+	body.size = Vector3(0.8, 0.9, 0.7)
+	add_child(_safe_part(body, steel, Vector3(0, 0.45, 0)))
+	# puerta con bisagra en el borde izquierdo del frente
+	door_pivot = Node3D.new()
+	door_pivot.position = Vector3(-0.36, 0.45, 0.35)
+	add_child(door_pivot)
+	var door := BoxMesh.new()
+	door.size = Vector3(0.72, 0.82, 0.06)
+	door_pivot.add_child(_safe_part(door, steel_light, Vector3(0.36, 0.0, 0.03)))
+	var dial := CylinderMesh.new()
+	dial.top_radius = 0.1
+	dial.bottom_radius = 0.1
+	dial.height = 0.04
+	var dial_mi := _safe_part(dial, brass, Vector3(0.36, 0.1, 0.08))
+	dial_mi.rotation_degrees.x = 90.0
+	door_pivot.add_child(dial_mi)
+	var handle := BoxMesh.new()
+	handle.size = Vector3(0.2, 0.05, 0.05)
+	door_pivot.add_child(_safe_part(handle, brass, Vector3(0.36, -0.16, 0.08)))
+	# luz indicadora: roja cerrada, verde abierta
+	led_mat = StandardMaterial3D.new()
+	led_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	led_mat.albedo_color = Color(0.2, 1.0, 0.35) if opened else Color(1.0, 0.15, 0.1)
+	var led := SphereMesh.new()
+	led.radius = 0.03
+	led.height = 0.06
+	door_pivot.add_child(_safe_part(led, led_mat, Vector3(0.62, 0.3, 0.07)))
+	# colisión sólida
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.8, 0.9, 0.7)
+	cs.shape = bs
+	cs.position = Vector3(0, 0.45, 0)
+	sb.add_child(cs)
+	add_child(sb)
+	if opened:
+		door_pivot.rotation.y = -deg_to_rad(105.0)
+		consumed = true
+		remove_from_group("interactable")
+		_spawn_safe_rewards()
+	else:
+		# halo rojo suave para que se note desde la cámara
+		_add_halo(Color(1.0, 0.3, 0.25))
+		halo.position = Vector3(0, 1.15, 0.45)
+		(halo.mesh as QuadMesh).size = Vector2(0.8, 0.8)
+
+
+func _spawn_safe_rewards() -> void:
+	var list: Array = Data.safe_rewards().get(id, [])
+	for rw in list:
+		if Game.flag("got:" + str(rw["id"])):
+			continue
+		var d: Dictionary = (rw as Dictionary).duplicate()
+		d["pos"] = position + transform.basis * Vector3(d["off"])
+		d.erase("off")
+		world.spawn_pickup(d)
+
+
+func _use_safe(_p: Node3D) -> void:
+	Game.ui_request.emit("safe:" + id)
+	var result: String = ""
+	while result == "":
+		var ev = await Game.event
+		if ev == "safe_open" or ev == "safe_cancel":
+			result = ev
+	if result != "safe_open":
+		return
+	Game.flags["safe_open:" + id] = true
+	opened = true
+	consumed = true
+	remove_from_group("interactable")
+	Game.remove_item("retrato_completo")
+	if halo != null:
+		halo.queue_free()
+		halo = null
+	Game.sfx("door_open")
+	Game.msg("La combinación es correcta. La caja fuerte se abre.")
+	if led_mat != null:
+		led_mat.albedo_color = Color(0.2, 1.0, 0.35)
+	var tw := create_tween()
+	tw.tween_property(door_pivot, "rotation:y", -deg_to_rad(105.0), 0.9).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	_spawn_safe_rewards()
+	Game.sfx("pickup")
+	Game.msg("Dentro hay un botiquín, munición y unos papeles.")
+
+
+func _process_safe(delta: float) -> void:
+	t += delta
+	if halo != null:
+		var s: float = 1.0 + 0.12 * sin(t * 2.5)
+		halo.scale = Vector3(s, s, s)
+	if led_mat != null and not opened:
+		led_mat.albedo_color = Color(1.0, 0.15, 0.1).lerp(Color(0.35, 0.03, 0.03), 0.5 + 0.5 * sin(t * 4.0))
+
+
 func _process(delta: float) -> void:
-	if visual == null or consumed:
+	if kind == "safe":
+		_process_safe(delta)
+		return
+	cull_t -= delta
+	if cull_t <= 0.0:
+		cull_t = 0.5
+		var pl = world.player
+		if pl != null:
+			visible = global_position.distance_to(pl.global_position) < PICKUP_VIEW_DIST
+	if not visible or visual == null or consumed:
 		return
 	t += delta
 	visual.position.y = HOVER_HEIGHT + sin(t * 2.0) * 0.05
@@ -242,6 +399,8 @@ func get_prompt() -> String:
 			return "Recoger: " + str(Data.weapons()[weapon_id]["name"])
 		"doc":
 			return "Leer: " + str(Data.docs()[doc_id]["title"])
+		"safe":
+			return "Examinar caja fuerte"
 		"save":
 			return "Grabadora (cintas: %d)" % Game.tapes
 		"piano":
@@ -265,6 +424,7 @@ func interact(p: Node3D) -> void:
 		"doc": _read_doc()
 		"save": Game.ui_request.emit("save")
 		"piano": _use_piano(p)
+		"safe": _use_safe(p)
 
 
 func _finish() -> void:

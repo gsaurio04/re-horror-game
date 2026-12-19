@@ -15,6 +15,9 @@ static func items() -> Dictionary:
         "partitura_5": {"long": "Aún falta un fragmento.", "name": "Partitura incompleta", "type": "puzzle", "desc": "Dos fragmentos unidos. Aún falta uno."},
         "partitura_6": {"long": "Aún falta un fragmento.", "name": "Partitura incompleta", "type": "puzzle", "desc": "Dos fragmentos unidos. Aún falta uno."},
         "partitura_7": {"long": "La melodía completa. Suena a nana.", "name": "Partitura completa", "type": "puzzle", "desc": "La melodía entera. Una niña la tarareaba en la sala de música. Quizá el piano responda."},
+        "retrato_a": {"long": "El cristal del marco está roto. Alguien lo rompió a propósito.", "name": "Retrato roto (mitad izquierda)", "type": "puzzle", "desc": "La mitad de un retrato enmarcado: una mujer de bata blanca. Falta la otra mitad. Puedes combinarla con ella."},
+        "retrato_b": {"long": "El cristal del marco está roto. Alguien lo rompió a propósito.", "name": "Retrato roto (mitad derecha)", "type": "puzzle", "desc": "La otra mitad de un retrato enmarcado. Falta la primera. Puedes combinarla con ella."},
+        "retrato_completo": {"long": "Das la vuelta al marco. En el reverso, escrito a lápiz: «" + safe_code() + "».", "name": "Retrato de la Dra. Roca", "type": "puzzle", "desc": "El retrato de Elena Roca, de nuevo entero. En el reverso hay cuatro cifras escritas a lápiz: " + safe_code() + ". Parece la combinación de una caja fuerte."},
         "salvia": {"long": "Huele a campo. Se mezcla bien con otras hierbas.", "name": "Infusión de salvia", "type": "heal", "heal": 35.0, "model": "sage", "desc": "Hierba verde en frasco. Cura poco."},
         "botiquin": {"long": "Una cruz roja desconchada en la tapa.", "name": "Botiquín", "type": "heal", "heal": 100.0, "desc": "Vendas y antisépticos. Cura por completo."},
         "balas_9mm": {"long": "Una caja de cartón con la tapa aplastada.", "name": "Balas 9 mm", "type": "ammo", "weapon": "pistola", "desc": "Munición para la pistola reglamentaria."},
@@ -35,7 +38,32 @@ static func docs() -> Dictionary:
         "nota_recepcion": {"date": "14 de septiembre de 1994", "short": "14/09/1994", "stamp": false, "title": "Registro de visitas", "text": "SANATORIO SAN DIMAS\nRegistro de visitas\n\nÚltima entrada anotada: 14 de septiembre de 1994.\n«Inspección de Laboratorios Aurora. Acceso a la planta -1 restringido. No dejar pasar a nadie sin permiso del Sr. Lagos.»\n\nAl margen, con otra letra:\n«Las puertas del Ala Médica se cierran a las diez. La llave está en el vestíbulo, donde siempre.»"},
         "carta_paciente": {"date": "29 de septiembre de 1994", "short": "29/09/1994", "stamp": false, "title": "Carta de un paciente", "text": "Querida Marta:\n\nAquí me dicen que descanse, pero cada mañana hago el mismo paseo por el pasillo y no sé por qué. Los demás también. Camino hasta la ventana, vuelvo, camino hasta la ventana.\n\nHoy la niña del piano volvió a tararear esa canción. Ya nadie recuerda quién era su madre.\n\nSi me quieres, no vengas."},
         "informe_aurora": {"date": "21 de septiembre de 1994", "short": "21/09/1994", "stamp": true, "title": "Informe interno Aurora", "text": "LABORATORIOS AURORA — CONFIDENCIAL\nProyecto MNEMOSINA, fase III\n\nEl compuesto devuelve recuerdos perdidos. Efecto secundario constante: el sujeto pierde la identidad y repite sus últimos recuerdos.\n\nRecomendación del Sr. Lagos: no interrumpir el ensayo. Los sujetos 'estancados' son datos valiosos.\n\nLa Dra. Roca ha pedido el cese del programa. Denegado."},
+        "memo_aurora": {"date": "12 de septiembre de 1994", "short": "12/09/1994", "stamp": true, "title": "Memorándum de Aurora", "text": "LABORATORIOS AURORA — INTERNO\nDe: R. Lagos\nPara: Seguridad del Sanatorio\nAsunto: Visita policial\n\nSi la policía responde a la señal, no se les cierra el paso. Nuestro contacto en la comisaría ya viaja en la patrulla que vendrá.\n\nQue revise el edificio y recoja lo que haga falta. La carpeta azul le llegará por el canal de siempre.\n\nLa inspectora no debe bajar a la planta -1. Si lo intenta, activar el protocolo del Celador.\n\nNada de esto por teléfono."},
         "diario_elena_1": {"date": "3 de septiembre de 1994", "short": "03/09/1994", "stamp": true, "title": "Diario de Elena Roca", "text": "Diario de la Dra. Elena Roca\n\nHe firmado cien informes sin leerlos. Hoy leí uno.\n\nLos pacientes no se curan: se quedan atascados en una rutina. El guardia de seguridad cierra puertas toda la noche, y cuando le hablo me responde con un tintineo de llaves.\n\nSi alguien lee esto: no confíes en nadie de Aurora."},
+    }
+
+
+# Combinación de la caja fuerte del Vestíbulo (aparece en el reverso del retrato de la Dra. Roca).
+static func safe_code() -> String:
+    return "7305"
+
+
+# Recetas para combinar en el inventario: "id_a|id_b" (en orden alfabético) -> resultado.
+# Las partituras se combinan por separado (en sd_screen_inventory.gd).
+static func recipes() -> Dictionary:
+    return {
+        "retrato_a|retrato_b": "retrato_completo",
+    }
+
+
+# Lo que sale al abrir cada caja fuerte. "off" = posición relativa a la caja (x = lado, z = hacia el frente).
+static func safe_rewards() -> Dictionary:
+    return {
+        "safe_vest": [
+            {"id": "safe_vest_botiquin", "item": "botiquin", "off": Vector3(-0.3, 0.12, 1.0)},
+            {"id": "safe_vest_balas", "item": "balas_9mm", "count": 8, "off": Vector3(0.2, 0.12, 1.3)},
+            {"id": "safe_vest_memo", "kind": "doc", "doc": "memo_aurora", "off": Vector3(0.7, 0.1, 1.0)},
+        ],
     }
 
 
@@ -135,6 +163,9 @@ static func pickups() -> Array:
         {"id": "d_carta", "kind": "doc", "doc": "carta_paciente", "pos": Vector3(8.8, 0.1, -1.0)},
         {"id": "save1", "kind": "save", "pos": Vector3(7.3, 0, 2.4), "radius": 2.1},
         {"id": "piano", "kind": "piano", "pos": Vector3(9.4, 0, -1.8), "radius": 1.9},
+        {"id": "p_retrato_a", "item": "retrato_a", "pos": Vector3(-1.3, 0.12, -14.8)},
+        {"id": "p_retrato_b", "item": "retrato_b", "pos": Vector3(9.6, 0.12, 2.0)},
+        {"id": "safe_vest", "kind": "safe", "pos": Vector3(-5.55, 0, 1.4), "rot": 90, "radius": 1.9},
         {"id": "p_part4", "item": "partitura_4", "pos": Vector3(1.2, 0.12, -17.6)},
         {"id": "p_balas_p", "item": "balas_9mm", "count": 6, "pos": Vector3(-1.3, 0.12, -7.6)},
         {"id": "d_informe", "kind": "doc", "doc": "informe_aurora", "pos": Vector3(-1.2, 0.1, -12.2)},
