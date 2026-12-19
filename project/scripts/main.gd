@@ -36,6 +36,7 @@ var current_music: String = ""
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(load("res://scripts/perf_overlay.gd").new())
 	SDScreenOptions.apply_saved()
 	_build_viewport()
 	_build_ui()

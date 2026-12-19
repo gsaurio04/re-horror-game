@@ -1,5 +1,3 @@
 res://scenes/main.tscn
-res://shaders/ps1_post.gdshader
+res://scripts/game.gd
 res://scripts/main.gd
-res://scripts/interactable.gd
-res://scripts/world.gd
