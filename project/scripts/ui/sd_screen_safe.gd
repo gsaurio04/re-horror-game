@@ -41,7 +41,7 @@ func _on_accept() -> void:
 	var code: String = ""
 	for d in digits:
 		code += str(d)
-	if code == Data.safe_code():
+	if code == Data.code_for(safe_id):
 		_done = true
 		msg = "Clic. Se abre."
 		msg_bad = false
@@ -92,7 +92,7 @@ func _paint() -> void:
 	d_rect(0, 0, 680, 400, C_BG)
 	d_rect(0, 0, 680, 400, ca(C_DEEP, 0.55))
 
-	d_title("Caja fuerte", 48, 80, 40)
+	d_title("Cerradura" if safe_id.begins_with("d_") else "Caja fuerte", 48, 80, 40)
 	d_rect(48, 92, 120, 1.5, C_RED_D)
 	d_text("Combinación de cuatro cifras", 48, 114, 13, C_SOFT)
 

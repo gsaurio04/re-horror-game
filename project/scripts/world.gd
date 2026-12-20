@@ -705,6 +705,8 @@ func path_target(from: Vector3, to: Vector3) -> Vector3:
 # ------------------------------------------------------------ Eventos y bucle
 
 func _on_event(ev: String) -> void:
+	if ev == "final_c_note":
+		Game.flags["final_c"] = true   # la nota de la Habitación 13 desbloquea el Final C
 	if ev == "celador_start" and celador == null:
 		Game.celador_state["active"] = true
 		var spos: Vector3 = Data.celador()["pos"]

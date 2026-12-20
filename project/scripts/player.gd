@@ -66,7 +66,17 @@ var calib_t: float = 0.0
 var calib_min: float = INF
 
 
+func _ensure_weapon_keys() -> void:
+	# La tecla 4 equipa el revólver. Se registra aquí para no depender de game.gd.
+	if not InputMap.has_action("weapon_4"):
+		InputMap.add_action("weapon_4")
+		var ev := InputEventKey.new()
+		ev.physical_keycode = KEY_4
+		InputMap.action_add_event("weapon_4", ev)
+
+
 func _ready() -> void:
+	_ensure_weapon_keys()
 	collision_layer = 2
 	collision_mask = 1 | 4
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
@@ -390,7 +400,7 @@ func _physics_process(delta: float) -> void:
 
 	if Input.is_action_just_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
-	for i in [1, 2, 3]:
+	for i in [1, 2, 3, 4]:
 		if Input.is_action_just_pressed("weapon_%d" % i):
 			_switch_weapon(i)
 
@@ -474,7 +484,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _switch_weapon(i: int) -> void:
-	var names := ["pistola", "escopeta", "cuchillo"]
+	var names := ["pistola", "escopeta", "cuchillo", "revolver"]
 	var wn: String = names[i - 1]
 	if Game.owned_weapons.has(wn) and Game.weapon != wn and not reloading:
 		Game.weapon = wn

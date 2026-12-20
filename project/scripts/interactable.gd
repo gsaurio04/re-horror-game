@@ -451,7 +451,8 @@ func _take_weapon() -> void:
 	if not Game.owned_weapons.has(weapon_id):
 		Game.owned_weapons.append(weapon_id)
 	Game.sfx("pickup")
-	Game.msg("Recogiste: " + str(Data.weapons()[weapon_id]["name"]) + " (tecla 2 para equipar)")
+	var slot: int = ["pistola", "escopeta", "cuchillo", "revolver"].find(weapon_id) + 1
+	Game.msg("Recogiste: " + str(Data.weapons()[weapon_id]["name"]) + " (tecla %d para equipar)" % slot)
 	Game.inventory_changed.emit()
 	_finish()
 

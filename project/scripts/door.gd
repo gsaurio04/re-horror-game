@@ -65,6 +65,8 @@ func setup(def: Dictionary, w: float, h: float) -> void:
 func get_prompt() -> String:
     if lock == "" or unlocked:
         return "Abrir puerta"
+    if lock == "codigo":
+        return "Cerradura de combinación|Necesita un código de 4 cifras"
     if lock == "bloqueada":
         return "Examinar puerta|Bloqueada desde fuera"
     var nm: String = Game.item_info(lock)["name"]
@@ -86,6 +88,9 @@ func interact(_p: Node3D) -> void:
     if lock == "" or unlocked:
         _pass()
         return
+    if lock == "codigo":
+        _try_code()
+        return
     if lock == "bloqueada":
         Game.sfx("door_locked")
         Game.msg("La puerta se ha bloqueado desde fuera. No hay vuelta atrás.")
@@ -100,6 +105,22 @@ func interact(_p: Node3D) -> void:
         Game.sfx("door_locked")
         var need: String = Game.item_info(lock)["name"]
         Game.msg("Cerrada con llave. Necesitas: " + need)
+
+
+# Cerradura de combinación: abre la pantalla de cuatro cifras (la misma de las cajas fuertes) y espera el resultado.
+func _try_code() -> void:
+    Game.ui_request.emit("safe:" + id)
+    var result: String = ""
+    while result == "":
+        var ev = await Game.event
+        if ev == "safe_open" or ev == "safe_cancel":
+            result = ev
+    if result != "safe_open":
+        return
+    unlocked = true
+    Game.sfx("door_open", -6.0)
+    Game.msg("La cerradura cede.")
+    _pass()
 
 
 # Cruzar la puerta: con salas por puertas se reproduce la animación de la puerta y se carga la sala siguiente.

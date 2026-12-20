@@ -32,7 +32,7 @@ var flags: Dictionary = {}
 var docs_read: Array = []
 var owned_weapons: Array = ["pistola"]
 var weapon: String = "pistola"
-var mags: Dictionary = {"pistola": 9, "escopeta": 0}
+var mags: Dictionary = {"pistola": 9, "escopeta": 0, "revolver": 0}
 var knife_dur: int = 25
 var tapes: int = 3
 var play_time: float = 0.0
@@ -57,7 +57,7 @@ func new_game() -> void:
 	docs_read = []
 	owned_weapons = ["pistola"]
 	weapon = "pistola"
-	mags = {"pistola": 9, "escopeta": 0}
+	mags = {"pistola": 9, "escopeta": 0, "revolver": 0}
 	knife_dur = 25
 	tapes = 3
 	play_time = 0.0
@@ -238,7 +238,7 @@ func apply_snapshot(d: Dictionary) -> void:
 	owned_weapons = d.get("owned", ["pistola"]).duplicate()
 	weapon = str(d.get("weapon", "pistola"))
 	var m: Dictionary = d.get("mags", {})
-	mags = {"pistola": int(m.get("pistola", 9)), "escopeta": int(m.get("escopeta", 0))}
+	mags = {"pistola": int(m.get("pistola", 9)), "escopeta": int(m.get("escopeta", 0)), "revolver": int(m.get("revolver", 0))}
 	knife_dur = int(d.get("knife", 25))
 	tapes = int(d.get("tapes", 3))
 	play_time = float(d.get("time", 0.0))
