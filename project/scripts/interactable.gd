@@ -41,6 +41,7 @@ var consumed: bool = false
 var opened: bool = false
 var cull_t: float = 0.0
 var door_pivot: Node3D
+var lid_pivot: Node3D
 var led_mat: StandardMaterial3D
 var halo: MeshInstance3D
 var glow_light: OmniLight3D
@@ -70,6 +71,7 @@ func setup(def: Dictionary, w: Node3D) -> void:
 		"weapon": _build_weapon()
 		"doc": _build_doc()
 		"safe": _build_safe(def)
+		"baul": _build_chest(def)
 
 
 func _glow(col: Color) -> void:
@@ -316,6 +318,75 @@ func _build_safe(def: Dictionary) -> void:
 		(halo.mesh as QuadMesh).size = Vector2(0.8, 0.8)
 
 
+# El baúl se construye igual que la caja fuerte pero es REUTILIZABLE: no se consume,
+# no se quita del grupo de interactuables y no suelta recompensas. Su tapa gira sobre
+# una bisagra horizontal (eje X). El estado "abierto" se guarda en flags y se lee al
+# cargar la sala, así el baúl vuelve a abrirse tras cambiar de habitación.
+func _build_chest(def: Dictionary) -> void:
+	rotation_degrees.y = float(def.get("rot", 0))
+	opened = Game.flag("baul_open:" + id)
+	var steel := _metal(Color(0.17, 0.18, 0.2))
+	var steel_light := _metal(Color(0.27, 0.28, 0.3))
+	var brass := _metal(Color(0.7, 0.55, 0.2))
+	# cuerpo del baúl
+	var body_mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.9, 0.7, 0.8)
+	body_mi.mesh = bm
+	body_mi.material_override = steel
+	body_mi.position = Vector3(0, 0.35, 0)
+	add_child(body_mi)
+	# tapa con bisagra en el borde trasero (eje X)
+	lid_pivot = Node3D.new()
+	lid_pivot.position = Vector3(0, 0.7, -0.4)
+	add_child(lid_pivot)
+	var lid := BoxMesh.new()
+	lid.size = Vector3(0.92, 0.12, 0.82)
+	var lid_mi := MeshInstance3D.new()
+	lid_mi.mesh = lid
+	lid_mi.material_override = steel_light
+	lid_mi.position = Vector3(0, 0.06, 0)
+	lid_pivot.add_child(lid_mi)
+	# manecilla de latón al frente
+	var handle := BoxMesh.new()
+	handle.size = Vector3(0.18, 0.04, 0.04)
+	var handle_mi := MeshInstance3D.new()
+	handle_mi.mesh = handle
+	handle_mi.material_override = brass
+	handle_mi.position = Vector3(0, 0.38, 0.42)
+	lid_pivot.add_child(handle_mi)
+	# luz indicadora: roja cerrada, verde abierta
+	led_mat = StandardMaterial3D.new()
+	led_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	led_mat.albedo_color = Color(0.2, 1.0, 0.35) if opened else Color(1.0, 0.35, 0.1)
+	var led := SphereMesh.new()
+	led.radius = 0.03
+	led.height = 0.06
+	var led_mi := MeshInstance3D.new()
+	led_mi.mesh = led
+	led_mi.material_override = led_mat
+	led_mi.position = Vector3(0, 0.52, 0.44)
+	lid_pivot.add_child(led_mi)
+	# colisión sólida
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(0.9, 0.7, 0.8)
+	cs.shape = bs
+	cs.position = Vector3(0, 0.35, 0)
+	sb.add_child(cs)
+	add_child(sb)
+	if opened:
+		lid_pivot.rotation.x = -deg_to_rad(110.0)
+		# se queda interactuable para poder cerrarlo / seguir usando el baúl
+	else:
+		_add_halo(Color(1.0, 0.35, 0.1))
+		halo.position = Vector3(0, 1.05, 0.25)
+		(halo.mesh as QuadMesh).size = Vector2(0.9, 0.9)
+
+
 func _spawn_safe_rewards() -> void:
 	var list: Array = Data.safe_rewards().get(id, [])
 	for rw in list:
@@ -356,6 +427,29 @@ func _use_safe(_p: Node3D) -> void:
 	Game.msg("Dentro hay un botiquín, munición y unos papeles.")
 
 
+func _use_chest(_p: Node3D) -> void:
+	Game.ui_request.emit("baul:" + id)
+	var result: String = ""
+	while result == "":
+		var ev = await Game.event
+		if ev == "baul_open" or ev == "baul_cancel":
+			result = ev
+	if result != "baul_open":
+		return
+	Game.flags["baul_open:" + id] = true
+	var was_open: bool = opened
+	opened = true
+	# El baúl NO se consume ni se quita del grupo: se puede volver a abrir / usar.
+	if lid_pivot != null and not was_open:
+		var tw := create_tween()
+		tw.tween_property(lid_pivot, "rotation:x", -deg_to_rad(110.0), 0.6).set_trans(Tween.TRANS_SINE)
+		await tw.finished
+	if led_mat != null:
+		led_mat.albedo_color = Color(0.2, 1.0, 0.35)
+	Game.sfx("door_open")
+	Game.msg("El baúl está abierto. Guarda o toma objetos dentro.")
+
+
 func _process_safe(delta: float) -> void:
 	t += delta
 	if halo != null:
@@ -365,9 +459,24 @@ func _process_safe(delta: float) -> void:
 		led_mat.albedo_color = Color(1.0, 0.15, 0.1).lerp(Color(0.35, 0.03, 0.03), 0.5 + 0.5 * sin(t * 4.0))
 
 
+func _process_chest(delta: float) -> void:
+	t += delta
+	if halo != null:
+		var s: float = 1.0 + 0.14 * sin(t * 3.0)
+		halo.scale = Vector3(s, s, s)
+	if led_mat != null:
+		if not opened:
+			led_mat.albedo_color = Color(1.0, 0.35, 0.1).lerp(Color(0.5, 0.1, 0.03), 0.5 + 0.5 * sin(t * 4.0))
+		else:
+			led_mat.albedo_color = Color(0.2, 1.0, 0.35)
+
+
 func _process(delta: float) -> void:
 	if kind == "safe":
 		_process_safe(delta)
+		return
+	if kind == "baul":
+		_process_chest(delta)
 		return
 	cull_t -= delta
 	if cull_t <= 0.0:
@@ -401,6 +510,8 @@ func get_prompt() -> String:
 			return "Leer: " + str(Data.docs()[doc_id]["title"])
 		"safe":
 			return "Examinar caja fuerte"
+		"baul":
+			return "Examinar baúl"
 		"save":
 			return "Grabadora (cintas: %d)" % Game.tapes
 		"piano":

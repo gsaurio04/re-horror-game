@@ -39,6 +39,8 @@ var play_time: float = 0.0
 var stats: Dictionary = {"kills": 0, "saves": 0}
 var celador_state: Dictionary = {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}
 var pending_state: Dictionary = {}
+# chest_inventory[baul_id] = Array[{id, count}] — objetos guardados en cada baúl (persisten entre partidas).
+var chest_inventory: Dictionary = {}
 
 
 func _ready() -> void:
@@ -64,6 +66,7 @@ func new_game() -> void:
 	stats = {"kills": 0, "saves": 0}
 	celador_state = {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}
 	pending_state = {}
+	chest_inventory = {}
 	add_item("balas_9mm", 9)
 	inventory_changed.emit()
 
@@ -117,6 +120,46 @@ func remove_item(id: String, count: int = 1) -> void:
 				inventory[i]["count"] = left
 			break
 	inventory_changed.emit()
+
+
+# --- Baúl: guardado de objetos entre partidas ------------------------------
+
+func chest_add(baul_id: String, id: String, count: int = 1) -> void:
+	var slot: Array = chest_inventory.get(baul_id, [])
+	var found: int = -1
+	for i in range(slot.size()):
+		if slot[i]["id"] == id:
+			found = i
+			break
+	if found >= 0:
+		slot[found]["count"] = int(slot[found]["count"]) + count
+	else:
+		slot.append({"id": id, "count": count})
+	chest_inventory[baul_id] = slot
+	inventory_changed.emit()
+
+
+func chest_remove(baul_id: String, id: String, count: int = 1) -> bool:
+	var slot: Array = chest_inventory.get(baul_id, [])
+	for i in range(slot.size() - 1, -1, -1):
+		if slot[i]["id"] == id:
+			var left: int = int(slot[i]["count"]) - count
+			if left <= 0:
+				slot.remove_at(i)
+			else:
+				slot[i]["count"] = left
+			break
+	chest_inventory[baul_id] = slot
+	inventory_changed.emit()
+	return slot.size() > 0
+
+
+func chest_count(baul_id: String, id: String) -> int:
+	var c: int = 0
+	for it in chest_inventory.get(baul_id, []):
+		if it["id"] == id:
+			c += int(it["count"])
+	return c
 
 
 func heal(amount: float) -> void:
@@ -191,6 +234,7 @@ func make_snapshot(pos: Vector3, rot: float, room: String) -> Dictionary:
 		"docs": docs_read.duplicate(), "owned": owned_weapons.duplicate(), "weapon": weapon,
 		"mags": mags.duplicate(), "knife": knife_dur, "tapes": tapes, "time": play_time,
 		"stats": stats.duplicate(), "celador": celador_state.duplicate(true),
+		"chests": chest_inventory.duplicate(true),
 		"date": Time.get_datetime_string_from_system(),
 	}
 
@@ -246,6 +290,7 @@ func apply_snapshot(d: Dictionary) -> void:
 	stats = {"kills": int(s.get("kills", 0)), "saves": int(s.get("saves", 0))}
 	celador_state = d.get("celador", {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}).duplicate(true)
 	pending_state = d
+	chest_inventory = d.get("chests", {}).duplicate(true)
 	inventory_changed.emit()
 
 
