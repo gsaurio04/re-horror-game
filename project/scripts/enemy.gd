@@ -135,6 +135,7 @@ var calib_anim: String = ""
 var calib_t: float = 0.0
 var calib_min: float = INF
 static var _anim_cache: Dictionary = {}
+static var _scene_cache: Dictionary = {}   # PackedScene de cada modelo FBX (para no releer 25 MB al volver a una sala)
 
 
 func setup(def: Dictionary, w: Node3D) -> void:
@@ -199,7 +200,7 @@ func setup(def: Dictionary, w: Node3D) -> void:
 		state = "idle"
 
 
-func _find_model_path(model_name: String) -> String:
+static func _find_model_path(model_name: String) -> String:
 	if not MODEL_DIRS.has(model_name):
 		return ""
 	for d in MODEL_DIRS[model_name]:
@@ -211,6 +212,25 @@ func _find_model_path(model_name: String) -> String:
 	return ""
 
 
+## Archivos FBX que necesita un enemigo (modelo + animaciones), para pedirlos a ResourceLoader en segundo plano.
+static func prefetch_paths(def: Dictionary) -> Array:
+	var out: Array = []
+	var model_name: String = str(def.get("model", "olvidado"))
+	var mp: String = _find_model_path(model_name)
+	if mp == "":
+		return out
+	out.append(mp)
+	var names: Dictionary = ANIM_NAMES_CELADOR if str(def.get("kind", "")) == "celador" else ANIM_NAMES
+	var dir: String = mp.get_base_dir() + "/"
+	for key in names.keys():
+		var ap: String = _resolve_anim_path(names[key], dir)
+		if ap == "" and key == "idle":
+			ap = _resolve_anim_path(names[key], OLV_DIR)
+		if ap != "" and not out.has(ap):
+			out.append(ap)
+	return out
+
+
 func _ready() -> void:
 	if use_anim:
 		_build_fbx_visual()
@@ -219,7 +239,11 @@ func _ready() -> void:
 # ------------------------------------------------------------ Modelo y animaciones (FBX Mixamo)
 
 func _build_fbx_visual() -> void:
-	var packed = load(model_path)
+	var packed = _scene_cache.get(model_path)
+	if packed == null:
+		packed = load(model_path)
+		if packed != null:
+			_scene_cache[model_path] = packed
 	if packed == null:
 		# Si el FBX no carga, vuelve al modelo estático de siempre.
 		use_anim = false
@@ -349,9 +373,7 @@ func _strip_root_motion(a: Animation) -> void:
 
 # Busca el FBX de una animación en la carpeta del modelo. Acepta el nombre exacto o el mismo nombre
 # con un código al final que añaden algunas descargas (zombie_idle_04ad09.fbx).
-func _resolve_anim_path(names: Array, dir: String = "") -> String:
-	if dir == "":
-		dir = anim_dir
+static func _resolve_anim_path(names: Array, dir: String) -> String:
 	for n in names:
 		var path: String = dir + str(n)
 		if ResourceLoader.exists(path):
@@ -377,7 +399,7 @@ func _resolve_anim_path(names: Array, dir: String = "") -> String:
 func _load_animations() -> void:
 	var lib := AnimationLibrary.new()
 	for key in anim_names.keys():
-		var path := _resolve_anim_path(anim_names[key])
+		var path := _resolve_anim_path(anim_names[key], anim_dir)
 		if path == "" and key == "idle":
 			path = _resolve_anim_path(anim_names[key], OLV_DIR)   # respaldo: idle de los Olvidados
 		if path == "":

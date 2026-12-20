@@ -15,6 +15,7 @@ var radius: float = 1.9
 var hinge: Node3D
 var body: StaticBody3D
 var door_w: float = 1.3
+var world: Node = null   # lo asigna world.gd antes de setup()
 
 
 func setup(def: Dictionary, w: float, h: float) -> void:
@@ -55,7 +56,10 @@ func setup(def: Dictionary, w: float, h: float) -> void:
     add_to_group("interactable")
     if Game.flag("door:" + id):
         unlocked = true
-        restore_open()
+        # Con salas por puertas la puerta no se queda abierta: cruzarla es una transición. Solo se restaura abierta
+        # en el modo antiguo (todas las salas cargadas).
+        if world == null or not world.stream_rooms:
+            restore_open()
 
 
 func get_prompt() -> String:
@@ -80,7 +84,7 @@ func interact(_p: Node3D) -> void:
     if is_open:
         return
     if lock == "" or unlocked:
-        open_door()
+        _pass()
         return
     if lock == "bloqueada":
         Game.sfx("door_locked")
@@ -91,11 +95,32 @@ func interact(_p: Node3D) -> void:
         Game.remove_item(lock)
         unlocked = true
         Game.msg("Usaste: " + nm)
-        open_door()
+        _pass()
     else:
         Game.sfx("door_locked")
         var need: String = Game.item_info(lock)["name"]
         Game.msg("Cerrada con llave. Necesitas: " + need)
+
+
+# Cruzar la puerta: con salas por puertas se reproduce la animación de la puerta y se carga la sala siguiente.
+func _pass() -> void:
+    if world != null and world.stream_rooms and room_b != "":
+        unlocked = true
+        Game.flags["door:" + id] = true
+        Game.sfx("door_open", -6.0)
+        world.begin_transition(id)
+    else:
+        open_door()
+
+
+func close_door() -> void:
+    if not is_open:
+        return
+    is_open = false
+    var tw := create_tween()
+    tw.tween_property(hinge, "rotation:y", 0.0, 0.6)
+    await tw.finished
+    body.collision_layer = 1
 
 
 func open_door() -> void:

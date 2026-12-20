@@ -35,9 +35,10 @@ func _st_chase(delta: float) -> void:
 	var p = world.player
 	if p.dead:
 		return
-	for d in world.doors.values():
-		if not d.is_open and d.global_position.distance_to(global_position) < 2.0:
-			d.open_door()
+	if not world.stream_rooms:
+		for d in world.door_nodes.values():
+			if not d.is_open and d.global_position.distance_to(global_position) < 2.0:
+				d.open_door()
 	var diff: Vector3 = p.global_position - global_position
 	diff.y = 0.0
 	turn_cd -= delta
@@ -86,10 +87,10 @@ func _die() -> void:
 	var drop_at := Vector3(global_position.x, 0.12, global_position.z)
 	if not Game.flag("celador_key_dropped"):
 		Game.flags["celador_key_dropped"] = true
-		world.spawn_pickup({"id": "p_llave_biblioteca", "item": key_item, "pos": drop_at})
+		world.spawn_pickup({"id": "p_llave_biblioteca", "item": key_item, "pos": drop_at, "runtime": true})
 		Game.msg("El Celador cae... y suelta algo.")
 	else:
-		world.spawn_pickup({"id": "drop_%d" % downs, "item": "balas_9mm", "count": 4, "pos": drop_at})
+		world.spawn_pickup({"id": "drop_%d" % downs, "item": "balas_9mm", "count": 4, "pos": drop_at, "runtime": true})
 		Game.msg("El Celador cae de nuevo. Suelta munición.")
 
 
