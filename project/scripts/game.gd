@@ -8,6 +8,7 @@ signal message(text)
 signal dialog(speaker, text, seconds)
 signal event(event_name)
 signal inventory_changed
+signal chest_inventory_changed
 signal damaged
 signal settings_changed
 signal ui_request(what)
@@ -39,8 +40,8 @@ var play_time: float = 0.0
 var stats: Dictionary = {"kills": 0, "saves": 0}
 var celador_state: Dictionary = {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}
 var pending_state: Dictionary = {}
-# chest_inventory[baul_id] = Array[{id, count}] — objetos guardados en cada baúl (persisten entre partidas).
-var chest_inventory: Dictionary = {}
+# chest_inventory: Array[{id, count}] — objetos guardados en el baúl (compartido entre todos los baúles).
+var chest_inventory: Array = []
 
 
 func _ready() -> void:
@@ -66,7 +67,7 @@ func new_game() -> void:
 	stats = {"kills": 0, "saves": 0}
 	celador_state = {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}
 	pending_state = {}
-	chest_inventory = {}
+	chest_inventory = []
 	add_item("balas_9mm", 9)
 	inventory_changed.emit()
 
@@ -123,43 +124,70 @@ func remove_item(id: String, count: int = 1) -> void:
 
 
 # --- Baúl: guardado de objetos entre partidas ------------------------------
+# Los baúles son compartidos: un objeto guardado en uno aparece en todos (al estilo RE clásico).
 
-func chest_add(baul_id: String, id: String, count: int = 1) -> void:
-	var slot: Array = chest_inventory.get(baul_id, [])
-	var found: int = -1
-	for i in range(slot.size()):
-		if slot[i]["id"] == id:
-			found = i
-			break
-	if found >= 0:
-		slot[found]["count"] = int(slot[found]["count"]) + count
+func chest_add(id: String, count: int = 1) -> void:
+	var info := item_info(id)
+	if info["type"] == "ammo":
+		for it in chest_inventory:
+			if it["id"] == id:
+				it["count"] = int(it["count"]) + count
+				chest_inventory_changed.emit()
+				return
+	chest_inventory.append({"id": id, "count": count})
+	chest_inventory_changed.emit()
+
+
+func chest_remove_at(idx: int, count: int = 1) -> void:
+	if idx < 0 or idx >= chest_inventory.size():
+		return
+	var left: int = int(chest_inventory[idx]["count"]) - count
+	if left <= 0:
+		chest_inventory.remove_at(idx)
 	else:
-		slot.append({"id": id, "count": count})
-	chest_inventory[baul_id] = slot
-	inventory_changed.emit()
+		chest_inventory[idx]["count"] = left
+	chest_inventory_changed.emit()
 
 
-func chest_remove(baul_id: String, id: String, count: int = 1) -> bool:
-	var slot: Array = chest_inventory.get(baul_id, [])
-	for i in range(slot.size() - 1, -1, -1):
-		if slot[i]["id"] == id:
-			var left: int = int(slot[i]["count"]) - count
-			if left <= 0:
-				slot.remove_at(i)
-			else:
-				slot[i]["count"] = left
-			break
-	chest_inventory[baul_id] = slot
-	inventory_changed.emit()
-	return slot.size() > 0
-
-
-func chest_count(baul_id: String, id: String) -> int:
+func chest_count(id: String) -> int:
 	var c: int = 0
-	for it in chest_inventory.get(baul_id, []):
+	for it in chest_inventory:
 		if it["id"] == id:
 			c += int(it["count"])
 	return c
+
+
+## Intenta sacar del baúl un objeto al inventario. Devuelve true si se movió todo lo pedido.
+func chest_take(id: String, count: int = 1) -> bool:
+	var in_inv: int = count_item(id)
+	var free: int = INVENTORY_SLOTS - in_inv
+	if free <= 0:
+		return false
+	var moved: int = 0
+	for i in range(chest_inventory.size() - 1, -1, -1):
+		if chest_inventory[i]["id"] == id:
+			var avail: int = int(chest_inventory[i]["count"])
+			var move: int = mini(mini(avail, free - moved), count)
+			if move <= 0:
+				continue
+			chest_inventory[i]["count"] = avail - move
+			if chest_inventory[i]["count"] <= 0:
+				chest_inventory.remove_at(i)
+			moved += move
+	if moved > 0:
+		add_item(id, moved)
+		chest_inventory_changed.emit()
+	return moved >= count
+
+
+## Intenta guardar un objeto del inventario en el baúl. Devuelve true si procedió.
+func chest_store(id: String, count: int = 1) -> bool:
+	var in_inv: int = count_item(id)
+	if in_inv < count:
+		return false
+	remove_item(id, count)
+	chest_add(id, count)
+	return true
 
 
 func heal(amount: float) -> void:
@@ -226,6 +254,23 @@ func objective() -> String:
 func slot_path(slot: int) -> String:
 	return "user://save_%d.json" % slot
 
+## Acepta tanto el formato nuevo (Array[{id,count}]) como el antiguo
+## (Dictionary baul_id -> Array[{id,count}]) y normaliza a Array[{id,count}].
+func _normalize_chests(raw: Variant) -> Array:
+	var out: Array = []
+	if raw is Array:
+		for it in raw:
+			if it is Dictionary and it.has("id"):
+				out.append({"id": str(it["id"]), "count": int(it.get("count", 1))})
+	elif raw is Dictionary:
+		for slot in raw.values():
+			if slot is Array:
+				for it in slot:
+					if it is Dictionary and it.has("id"):
+						out.append({"id": str(it["id"]), "count": int(it.get("count", 1))})
+	return out
+
+
 
 func make_snapshot(pos: Vector3, rot: float, room: String) -> Dictionary:
 	return {
@@ -290,8 +335,9 @@ func apply_snapshot(d: Dictionary) -> void:
 	stats = {"kills": int(s.get("kills", 0)), "saves": int(s.get("saves", 0))}
 	celador_state = d.get("celador", {"active": false, "downs": 0, "pos": [0.0, 0.0, -7.0]}).duplicate(true)
 	pending_state = d
-	chest_inventory = d.get("chests", {}).duplicate(true)
+	chest_inventory = _normalize_chests(d.get("chests", []))
 	inventory_changed.emit()
+	chest_inventory_changed.emit()
 
 
 # ------------------------------------------------------------ Ajustes

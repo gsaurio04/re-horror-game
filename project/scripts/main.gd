@@ -271,6 +271,10 @@ func _on_action(a: String, arg: String = "") -> void:
 			if state == S.OVERLAY and overlay == "safe":
 				_close_overlay()
 				Game.event.emit(a)
+		"baul_open", "baul_cancel":
+			if state == S.OVERLAY and overlay == "baul":
+				_close_overlay()
+				Game.event.emit(a)
 		"to_menu":
 			_to_menu()
 		"retry":
@@ -293,6 +297,12 @@ func _on_ui_request(what: String) -> void:
 		else:
 			await get_tree().process_frame   # quien llamó aún no espera el evento
 			Game.event.emit("safe_cancel")
+	elif what.begins_with("baul:"):
+		if state == S.PLAYING:
+			_open_overlay("baul", what.trim_prefix("baul:"))
+		else:
+			await get_tree().process_frame   # quien llamó aún no espera el evento
+			Game.event.emit("baul_cancel")
 
 
 # ------------------------------------------------------------ Escenas de video
@@ -403,6 +413,8 @@ func _show_overlay(which: String, arg: String = "") -> void:
 			var sf := SDScreenSafe.new()
 			sf.safe_id = arg
 			s = sf
+		"baul":
+			s = SDScreenChest.new()
 		"map":
 			var m := SDScreenMap.new()
 			m.world_ref = world

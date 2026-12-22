@@ -11,6 +11,7 @@ const EnemyScript = preload("res://scripts/enemy.gd")
 const CeladorScript = preload("res://scripts/celador.gd")
 const MateoScript = preload("res://scripts/mateo.gd")
 const DoorTransitionScript = preload("res://scripts/door_transition.gd")
+const ArchivistaScript = preload("res://scripts/archivista.gd")
 
 # Carga de salas por puertas (estilo Resident Evil): solo existe la sala donde está Lucía. Al cruzar una puerta se
 # reproduce la animación de la puerta mientras se prepara la sala siguiente; al terminar, Lucía aparece pegada a la
@@ -162,6 +163,11 @@ func _load_room(rid: String) -> void:
 			if enemy_hp.has(e["id"]):
 				en.hp = float(enemy_hp[e["id"]])
 			enemies.add_child(en)
+	for a in Data.archivistas():
+		if str(a.get("room", "")) == rid:
+			var ar = ArchivistaScript.new()
+			ar.setup(a, self)
+			root.add_child(ar)
 
 
 func _unload_room(rid: String) -> void:
@@ -767,8 +773,6 @@ func _update_camera(delta: float, force: bool) -> void:
 		if not Game.flag("visited:" + rid):
 			Game.flags["visited:" + rid] = true
 		room_entered.emit(rid)
-		if rid == "biblioteca" and not ending:
-			_start_ending()
 	var best := 0
 	var bestd := -1.0
 	for i in cam_points.size():
@@ -842,6 +846,6 @@ func _update_lights() -> void:
 func _start_ending() -> void:
 	ending = true
 	Game.flags["demo_done"] = true
-	Game.say("Lucía", "Estanterías hasta el techo... y algo se mueve entre ellas.")
+	Game.say("Lucía", "Un pasadizo detrás de la estantería... y huele a agua estancada. Las termas.")
 	await Game.wait(4.5)
 	demo_end.emit()

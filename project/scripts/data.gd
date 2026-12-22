@@ -20,9 +20,9 @@ static func items() -> Dictionary:
         "retrato_completo": {"long": "Das la vuelta al marco. En el reverso, escrito a lápiz: «" + safe_code() + "».", "name": "Retrato de la Dra. Roca", "type": "puzzle", "desc": "El retrato de Elena Roca, de nuevo entero. En el reverso hay cuatro cifras escritas a lápiz: " + safe_code() + ". Parece la combinación de una caja fuerte."},
         "salvia": {"long": "Huele a campo. Se mezcla bien con otras hierbas.", "name": "Infusión de salvia", "type": "heal", "heal": 35.0, "model": "sage", "desc": "Hierba verde en frasco. Cura poco."},
         "botiquin": {"long": "Una cruz roja desconchada en la tapa.", "name": "Botiquín", "type": "heal", "heal": 100.0, "desc": "Vendas y antisépticos. Cura por completo."},
+        "balas_revolver": {"long": "Seis balas de calibre grueso, envueltas en un pañuelo.", "name": "Balas de revólver", "type": "ammo", "weapon": "revolver", "desc": "Munición para el revólver antiguo."},
         "balas_9mm": {"long": "Una caja de cartón con la tapa aplastada.", "name": "Balas 9 mm", "type": "ammo", "weapon": "pistola", "desc": "Munición para la pistola reglamentaria."},
         "cartuchos": {"long": "Cartuchos de caza, algo húmedos.", "name": "Cartuchos de escopeta", "type": "ammo", "weapon": "escopeta", "desc": "Cartuchos del calibre 12."},
-        "balas_revolver": {"long": "Balas de revólver con punta hueca.", "name": "Balas de revólver", "type": "ammo", "weapon": "revolver", "desc": "Munición pesada para el revólver antiguo."},
     }
 
 
@@ -30,8 +30,8 @@ static func weapons() -> Dictionary:
     return {
         "pistola": {"name": "Pistola reglamentaria", "model": "pistola_9mm", "dmg": 1.0, "mag": 9, "ammo": "balas_9mm", "range": 16.0, "cooldown": 0.42, "reload": 1.3, "pellets": 1, "spread": 0.0, "sfx": "shot", "len": 0.22},
         "escopeta": {"name": "Escopeta de caza", "model": "escopeta", "dmg": 1.4, "mag": 2, "ammo": "cartuchos", "range": 9.0, "cooldown": 1.0, "reload": 2.4, "pellets": 5, "spread": 0.1, "sfx": "shotgun", "len": 0.95},
+        "revolver": {"name": "Revólver antiguo", "model": "revolver", "dmg": 2.6, "mag": 6, "ammo": "balas_revolver", "range": 18.0, "cooldown": 0.85, "reload": 2.8, "pellets": 1, "spread": 0.0, "sfx": "shot", "len": 0.24},
         "cuchillo": {"name": "Cuchillo de cocina", "model": "cuchillo", "dmg": 0.8, "melee": true, "range": 1.7, "cooldown": 0.55, "len": 0.26},
-        "revolver": {"name": "Revólver antiguo", "model": "revolver", "dmg": 3.2, "mag": 6, "ammo": "balas_revolver", "range": 14.0, "cooldown": 0.75, "reload": 1.8, "pellets": 1, "spread": 0.02, "sfx": "shot", "len": 0.25},
     }
 
 
@@ -41,13 +41,14 @@ static func docs() -> Dictionary:
         "carta_paciente": {"date": "29 de septiembre de 1994", "short": "29/09/1994", "stamp": false, "title": "Carta de un paciente", "text": "Querida Marta:\n\nAquí me dicen que descanse, pero cada mañana hago el mismo paseo por el pasillo y no sé por qué. Los demás también. Camino hasta la ventana, vuelvo, camino hasta la ventana.\n\nHoy la niña del piano volvió a tararear esa canción. Ya nadie recuerda quién era su madre.\n\nSi me quieres, no vengas."},
         "informe_aurora": {"date": "21 de septiembre de 1994", "short": "21/09/1994", "stamp": true, "title": "Informe interno Aurora", "text": "LABORATORIOS AURORA — CONFIDENCIAL\nProyecto MNEMOSINA, fase III\n\nEl compuesto devuelve recuerdos perdidos. Efecto secundario constante: el sujeto pierde la identidad y repite sus últimos recuerdos.\n\nRecomendación del Sr. Lagos: no interrumpir el ensayo. Los sujetos 'estancados' son datos valiosos.\n\nLa Dra. Roca ha pedido el cese del programa. Denegado."},
         "memo_aurora": {"date": "12 de septiembre de 1994", "short": "12/09/1994", "stamp": true, "title": "Memorándum de Aurora", "text": "LABORATORIOS AURORA — INTERNO\nDe: R. Lagos\nPara: Seguridad del Sanatorio\nAsunto: Visita policial\n\nSi la policía responde a la señal, no se les cierra el paso. Nuestro contacto en la comisaría ya viaja en la patrulla que vendrá.\n\nQue revise el edificio y recoja lo que haga falta. La carpeta azul le llegará por el canal de siempre.\n\nLa inspectora no debe bajar a la planta -1. Si lo intenta, activar el protocolo del Celador.\n\nNada de esto por teléfono."},
+        "normas_biblioteca": {"date": "2 de septiembre de 1994", "short": "02/09/1994", "stamp": false, "title": "Normas de la sala de lectura", "text": "NORMAS DE LA SALA DE LECTURA\n\n1. Silencio absoluto.\n2. Los volúmenes no salen de la sala.\n3. Los archivistas no se interrumpen. No sostengas su mirada: leen lo que recuerdas.\n4. «Lo que no ven, no lo archivan.» Una estantería entre ellos y tú es suficiente.\n5. Las estanterías del fondo corren sobre raíles. Empújalas con cuidado y sin ruido.\n\n(a lápiz) El libro de lomo rojo no se presta."},
+        "ficha_prestamo": {"date": "13 de septiembre de 1994", "short": "13/09/1994", "stamp": false, "title": "Ficha de préstamo nº 13", "text": "FICHA DE PRÉSTAMO Nº 13\n\nLector: E. Roca\nVolumen: «Memorias de un sanatorio» (lomo rojo)\nDevuelto: nunca.\n\nObservación del bibliotecario: la doctora pidió que el pasadizo del fondo siguiera cerrado «hasta que alguien aprenda a mirar»."},
+        "nota_enfermera": {"date": "9 de septiembre de 1994", "short": "09/09/1994", "stamp": false, "title": "Aviso al personal de planta", "text": "AVISO AL PERSONAL DE PLANTA\nDe: Enf. Jefe M. Soler\n\nLas luces del pasillo fallan desde el lunes. No es la instalación: algo se mueve por encima del falso techo. Las del turno de noche juran que se oye susurrar.\n\nLlevad siempre linterna. Dicen que la luz las obliga a encogerse.\n\nLa habitación 13 sigue cerrada. La doctora Roca puso su propia combinación y solo ella la sabe. Dijo que era la fecha en que empezó todo: día y mes, como en su diario."},
+        "hoja_carpeta_azul": {"date": "10 de septiembre de 1994", "short": "10/09/1994", "stamp": true, "title": "Hoja suelta (carpeta azul)", "text": "LABORATORIOS AURORA — CONFIDENCIAL\nCarpeta azul · hoja 4 de 9\n\nObjetivos del enviado:\n1. Localizar la muestra M-7 en la planta -1.\n2. Retirar los registros de pacientes antes de cualquier inspección.\n3. Mantener a la inspectora cerca y, si es posible, desinformada.\n\nNo sacar esta carpeta de su funda.\n\n(Al margen, a mano:) Que no vea esto. Ya sospecha."},
+        "registro_celador": {"date": "1 de septiembre de 1994", "short": "01/09/1994", "stamp": false, "title": "Registro de rondas", "text": "REGISTRO DE RONDAS — TURNO DE NOCHE\nVigilante: A. Prieto\n\n23:00  Puertas de planta baja cerradas con llave.\n01:30  Ronda del ala médica. Sin novedad.\n02:15  Ruido en la Biblioteca. Puerta cerrada por dentro. Sin novedad.\n03:40  Dirección me ordena entregar la llave de la Biblioteca. No lo entiendo.\n04:05  Me citan en el Sótano para una prueba de la nueva medicación.\n\nObservaciones: llevaré las llaves siempre encima. Es mi trabajo."},
+        "diario_elena_2": {"date": "17 de septiembre de 1994", "short": "17/09/1994", "stamp": true, "title": "Diario de Elena Roca", "text": "17 de septiembre\n\nHe pedido que me trasladen al ala médica. Aurora no lo permite.\n\nLa Mnemosina devuelve los recuerdos, sí. Lo que no dicen es a quién se los quita para dárselos a otro.\n\nMarta no se reconoció en el espejo. Dijo mi nombre, luego el de su madre, y luego ninguno.\n\nHe escondido aquí el revólver de mi padre, con la combinación de siempre. Si Lagos manda a alguien, que no encuentre nada más.\n\nSi alguien lee esto: baja a las termas. La fuente está en el agua."},
+        "nota_hab13": {"date": "18 de septiembre de 1994", "short": "18/09/1994", "stamp": false, "title": "Nota para quien venga", "text": "Si has llegado hasta aquí con mi diario en la mano, no te fíes de quien venga a ayudarte con una carpeta azul.\n\nPero tampoco lo condenes sin leerlo todo. Los que Aurora envía no siempre saben para qué.\n\nSi sale con vida, que recuerde esto: la memoria se defiende contando.\n\n— E. R."},
         "diario_elena_1": {"date": "3 de septiembre de 1994", "short": "03/09/1994", "stamp": true, "title": "Diario de Elena Roca", "text": "Diario de la Dra. Elena Roca\n\nHe firmado cien informes sin leerlos. Hoy leí uno.\n\nLos pacientes no se curan: se quedan atascados en una rutina. El guardia de seguridad cierra puertas toda la noche, y cuando le hablo me responde con un tintineo de llaves.\n\nSi alguien lee esto: no confíes en nadie de Aurora."},
-        "aviso_personal": {"date": "10 de septiembre de 1994", "short": "10/09/1994", "stamp": false, "title": "Aviso al personal de planta", "text": "SANATORIO SAN DIMAS — ALA MÉDICA\nA todo el personal de enfermería y limpieza:\n\nA partir de hoy, la puerta del fondo del pasillo (Habitación 13) permanece cerrada con combinación de cuatro cifras. Solo el Celador y la Dra. Roca tienen autorización para entrar.\n\nEl código se comunicará por separado. No intentar abrirla por la fuerza.\n\n— Dirección, Sanatorio San Dimas"},
-        "hoja_carpeta_azul": {"date": "15 de septiembre de 1994", "short": "15/09/1994", "stamp": false, "title": "Hoja de la carpeta azul", "text": "CARPETA AZUL — CONFIDENCIAL\n\nEl contacto policial ya viaja en la patrulla. Dejar pasar a los agentes y no cerrarles el paso. La inspectora no debe bajar a la planta -1 bajo ningún concepto; si lo intenta, activar el protocolo del Celador.\n\nEntregar la carpeta azul al contacto por el canal de siempre. Nada de esto por teléfono.\n\nR. Lagos, Laboratorios Aurora"},
-        "registro_rondas": {"date": "16 de septiembre de 1994", "short": "16/09/1994", "stamp": false, "title": "Registro de rondas del Celador", "text": "Ronda nocturna — Celador de turno\n\n22:00 — Vestíbulo, todo en orden.\n22:30 — Ala Médica, pasillo silencioso. Puerta de la Enfermería cerrada con llave.\n23:00 — Sala de Música, la Niña del Piano no está hoy.\n23:30 — Habitación 13, no se debe entrar. Combinación vigente.\n00:00 — Planta -1, acceso restringido.\n\nFirma: Celador"},
-        "diario_elena_2": {"date": "17 de septiembre de 1994", "short": "17/09/1994", "stamp": true, "title": "Diario de Elena Roca", "text": "Diario de la Dra. Elena Roca\n\nHoy encontré la Habitación 13 abierta. Dentro había un revólver antiguo y seis balas, como si alguien las hubiera dejado esperando.\n\nEl código de la cerradura es el día y mes de mi primera entrada al sanatorio: 03 de septiembre. 0309.\n\nAlgo anda muy mal aquí. Los pacientes repiten sus rutinas como si el tiempo se hubiera detenido. Debo documentar esto antes de que desaparezca."},
-        "expediente_lucia": {"date": "20 de septiembre de 1994", "short": "20/09/1994", "stamp": true, "title": "Expediente de Lucía", "text": "EXPEDIENTE MÉDICO — PACIENTE: LUCÍA\n\nAdmisión: 12 de septiembre de 1994\nDiagnóstico: pérdida de memoria anterógrada, episodios de desorientación temporal.\n\nLa paciente repite los mismos paseos por el pasillo cada mañana. No reconoce al personal. Ha pedido repetidamente que se le devuelva su diario.\n\nProyecto MNEMOSINA — sujeto activo. No suspender el tratamiento.\n\nDra. E. Roca"},
-        "nota_final_c": {"date": "18 de septiembre de 1994", "short": "18/09/1994", "stamp": true, "title": "Nota de la Habitación 13", "text": "Si estás leyendo esto, lograste entrar.\n\nNo confíes en el Celador. Siempre cierra la última puerta.\n\nEl Final C te espera si sigues las rondas hasta el final."},
     }
 
 
@@ -55,20 +56,14 @@ static func docs() -> Dictionary:
 static func safe_code() -> String:
     return "7305"
 
-# Código para cerraduras de combinación (puertas y cajas fuertes).
-# Retorna el código de 4 dígitos para un safe_id dado.
-# "7305" para cajas fuertes del vestíbulo (safe_vest, save1, save2),
-# "0309" para la puerta de la Habitación 13 (d_pas_h13).
-static func code_for(safe_id: String) -> String:
-    if safe_id.begins_with("d_"):
-        # Puertas con cerradura de combinación
-        if safe_id == "d_pas_h13":
+
+# Código de cada cerradura de combinación (cajas fuertes y puertas con "lock": "codigo").
+# La de la Habitación 13 es la fecha del primer diario de Elena: 3 de septiembre -> 0309.
+static func code_for(id: String) -> String:
+    match id:
+        "d_pas_h13":
             return "0309"
-        # Para otras puertas con cerradura, usa el mismo código base
-        # o podemos mapear específicas aquí; por ahora devolvemos 7305 como fallback
-        return "7305"
-    # Cajas fuertes normales usan safe_code()
-    return "7305"
+    return safe_code()
 
 
 # Recetas para combinar en el inventario: "id_a|id_b" (en orden alfabético) -> resultado.
@@ -106,6 +101,7 @@ static func death_phrase(cause: String) -> String:
         "olvidado": return "«Se quedó repitiendo su rutina. No dejes que sea la tuya.»"
         "susurrante": return "«Mira hacia arriba, Lucía. Siempre mira hacia arriba.»"
         "celador": return "«Siempre cierra la última puerta. Siempre.»"
+        "archivista": return "«Lo que se mira demasiado tiempo, se archiva. Escóndete.»"
     return "«Rebobina. Inténtalo otra vez.»"
 
 
@@ -121,12 +117,10 @@ static func rooms() -> Array:
          "light": Color(0.72, 0.92, 0.82), "lights": [Vector3(0, 2.7, -8), Vector3(0, 2.7, -13.5), Vector3(0, 2.7, -19)], "energy": 1.1, "range": 7.5},
         {"id": "enfermeria", "map": Rect2(275, 170, 110, 56), "name": "Enfermería", "x0": 2.4, "z0": -16.5, "x1": 9.4, "z1": -10.5, "h": 3.0,
          "light": Color(0.75, 0.9, 1.0), "lights": [Vector3(5.9, 2.7, -13.5)], "energy": 1.6, "range": 9.0},
+        {"id": "habitacion13", "map": Rect2(168, 192, 50, 42), "name": "Habitación 13", "x0": -8.4, "z0": -13.0, "x1": -2.4, "z1": -8.0, "h": 3.0,
+         "light": Color(0.95, 0.85, 0.6), "lights": [Vector3(-5.4, 2.7, -10.5)], "energy": 1.3, "range": 7.5},
         {"id": "biblioteca", "map": Rect2(185, 78, 120, 50), "name": "Biblioteca", "x0": -5.0, "z0": -29.8, "x1": 5.0, "z1": -21.8, "h": 3.6,
          "light": Color(0.9, 0.7, 0.45), "lights": [Vector3(0, 3.2, -25.8)], "energy": 1.3, "range": 10.0},
-        {"id": "archivo", "map": Rect2(140, 150, 40, 40), "name": "Archivo de Historias", "x0": 2.4, "z0": -21.4, "x1": 6.4, "z1": -17.4, "h": 3.0,
-         "light": Color(0.6, 0.6, 0.7), "lights": [Vector3(4.4, 2.5, -19.5)], "energy": 1.0, "range": 6.0},
-        {"id": "h13", "map": Rect2(175, 134, 50, 45), "name": "Habitación 13", "x0": -6.4, "z0": -15.5, "x1": -2.0, "z1": -11.5, "h": 3.0,
-         "light": Color(0.85, 0.65, 0.5), "lights": [Vector3(-4.2, 2.7, -13.5)], "energy": 1.4, "range": 7.0},
     ]
 
 
@@ -137,15 +131,16 @@ static func doors() -> Array:
         {"id": "d_vest_pasillo", "map": Vector2(245, 259), "a": "vestibulo", "b": "pasillo", "axis": "x", "line": -5.2, "pos": 0.0, "lock": "llave_recepcion", "kind": "puerta", "name": "Puerta del Ala Médica"},
         {"id": "d_vest_musica", "map": Vector2(346, 298), "a": "vestibulo", "b": "musica", "axis": "z", "line": 6.2, "pos": 0.0, "lock": "", "kind": "puerta", "name": "Puerta de la Sala de Música"},
         {"id": "d_pas_enf", "map": Vector2(270, 198), "a": "pasillo", "b": "enfermeria", "axis": "z", "line": 2.2, "pos": -13.5, "lock": "llave_enfermeria", "kind": "puerta", "name": "Puerta de la Enfermería"},
+        {"id": "d_pas_h13", "map": Vector2(225, 217), "a": "pasillo", "b": "habitacion13", "axis": "z", "line": -2.2, "pos": -10.5, "lock": "codigo", "kind": "puerta", "name": "Puerta de la Habitación 13"},
         {"id": "d_pas_bib", "map": Vector2(245, 131), "a": "pasillo", "b": "biblioteca", "axis": "x", "line": -21.6, "pos": 0.0, "lock": "llave_biblioteca", "kind": "oxidada", "name": "Puerta de la Biblioteca"},
-        {"id": "d_pas_h13", "map": Vector2(220, 198), "a": "pasillo", "b": "h13", "axis": "z", "line": -2.0, "pos": -13.5, "lock": "codigo", "kind": "puerta", "name": "Puerta de la Habitación 13"},
-        {"id": "d_pas_archivo", "map": Vector2(232, 210), "a": "pasillo", "b": "archivo", "axis": "z", "line": 2.2, "pos": -19.0, "lock": "", "kind": "puerta", "name": "Puerta del Archivo de Historias"},
     ]
 
 
 # box: tamaño del colisionador (ejes locales: x ancho, y alto, z fondo). Los props miran a -Z con rot 0.
 static func props() -> Array:
     return [
+        {"model": "estante_de_libros", "pos": Vector3(-8.1, 0, -9.6), "rot": -90, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(-8.1, 0, -11.4), "rot": -90, "box": Vector3(1.56, 2.2, 0.55)},
         {"model": "estante_de_libros", "pos": Vector3(-5.7, 0, -3.2), "rot": -90, "box": Vector3(1.56, 2.2, 0.55)},
         {"model": "estante_de_libros", "pos": Vector3(-5.7, 0, -1.5), "rot": -90, "box": Vector3(1.56, 2.2, 0.55)},
         {"model": "desague", "pos": Vector3(0, 0.012, 0), "scale": 2.2},
@@ -159,19 +154,19 @@ static func props() -> Array:
         {"model": "estante_de_libros", "pos": Vector3(9.1, 0, -14.4), "rot": 90, "box": Vector3(1.56, 2.2, 0.55)},
         {"model": "estante_de_libros", "pos": Vector3(9.1, 0, -12.6), "rot": 90, "box": Vector3(1.56, 2.2, 0.55)},
         {"model": "desague", "pos": Vector3(5.9, 0.012, -13.5), "scale": 1.8},
-        {"model": "estante_de_libros", "pos": Vector3(-3.2, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(-1.6, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(1.6, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(3.2, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(-3.2, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(-1.6, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(1.6, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
-        {"model": "estante_de_libros", "pos": Vector3(3.2, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(-2.9, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(-1.3, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(1.3, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(2.9, 0, -24.5), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(-2.9, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(-1.3, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(1.3, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
+        {"model": "estante_de_libros", "pos": Vector3(2.9, 0, -27.0), "rot": 0, "box": Vector3(1.56, 2.2, 0.55)},
     ]
 
 
 static func scenery() -> Array:
-    return [{"model": "archivistas", "pos": Vector3(0, 0, -29.0), "rot": 180}]
+    return []   # las sombras de la Biblioteca ahora son actores (archivistas(), con su propia mirada)
 
 
 static func ghosts() -> Array:
@@ -194,6 +189,17 @@ static func pickups() -> Array:
         {"id": "piano", "kind": "piano", "pos": Vector3(9.4, 0, -1.8), "radius": 1.9},
         {"id": "p_retrato_a", "item": "retrato_a", "pos": Vector3(-1.3, 0.12, -14.8)},
         {"id": "p_retrato_b", "item": "retrato_b", "pos": Vector3(9.6, 0.12, 2.0)},
+        {"id": "d_nota_enf", "kind": "doc", "doc": "nota_enfermera", "pos": Vector3(1.3, 0.1, -6.8)},
+        {"id": "d_hoja_azul", "kind": "doc", "doc": "hoja_carpeta_azul", "pos": Vector3(7.6, 0.1, -2.3)},
+        {"id": "d_registro", "kind": "doc", "doc": "registro_celador", "pos": Vector3(8.4, 0.1, -11.4)},
+        {"id": "w_revolver", "kind": "weapon", "weapon": "revolver", "pos": Vector3(-6.6, 0.45, -12.3)},
+        {"id": "p_balas_rev", "item": "balas_revolver", "count": 6, "pos": Vector3(-7.4, 0.12, -9.0)},
+        {"id": "d_diario2", "kind": "doc", "doc": "diario_elena_2", "pos": Vector3(-5.2, 0.1, -12.2)},
+        {"id": "d_nota13", "kind": "doc", "doc": "nota_hab13", "trigger": "final_c_note", "pos": Vector3(-6.9, 0.1, -10.9)},
+        {"id": "shelf_bib1", "kind": "shelf", "pos": Vector3(-4.3, 0, -25.75), "rot": 90, "slide": Vector3(2.2, 0, 0), "radius": 1.7},
+        {"id": "book_bib", "kind": "book", "pos": Vector3(-4.8, 0, -28.3), "rot": 90, "slide": Vector3(0, 0, 1.6), "radius": 1.8},
+        {"id": "d_normas_bib", "kind": "doc", "doc": "normas_biblioteca", "pos": Vector3(1.9, 0.1, -23.0)},
+        {"id": "d_ficha_bib", "kind": "doc", "doc": "ficha_prestamo", "pos": Vector3(-2.0, 0.1, -23.3)},
         {"id": "safe_vest", "kind": "safe", "pos": Vector3(-5.55, 0, 1.4), "rot": 90, "radius": 1.9},
         {"id": "p_part4", "item": "partitura_4", "pos": Vector3(1.2, 0.12, -17.6)},
         {"id": "p_balas_p", "item": "balas_9mm", "count": 6, "pos": Vector3(-1.3, 0.12, -7.6)},
@@ -205,14 +211,19 @@ static func pickups() -> Array:
         {"id": "p_botiquin", "item": "botiquin", "pos": Vector3(7.0, 0.12, -15.7)},
         {"id": "p_balas_e", "item": "balas_9mm", "count": 10, "pos": Vector3(4.6, 0.12, -15.7)},
         {"id": "save2", "kind": "save", "pos": Vector3(3.2, 0, -15.5), "radius": 2.1},
-        {"id": "d_aviso", "kind": "doc", "doc": "aviso_personal", "pos": Vector3(-1.2, 0.1, -5.8)},
-        {"id": "d_hoja", "kind": "doc", "doc": "hoja_carpeta_azul", "pos": Vector3(11.2, 0.1, -1.0)},
-        {"id": "d_rondas", "kind": "doc", "doc": "registro_rondas", "pos": Vector3(8.0, 0.1, -12.5)},
-        {"id": "w_revolver", "kind": "weapon", "weapon": "revolver", "pos": Vector3(-5.2, 0.45, -13.5)},
-        {"id": "p_balas_rev", "item": "balas_revolver", "count": 6, "pos": Vector3(-4.5, 0.12, -14.2)},
-        {"id": "d_diario2", "kind": "doc", "doc": "diario_elena_2", "pos": Vector3(-5.5, 0.1, -12.5)},
-        {"id": "d_nota_final_c", "kind": "doc", "doc": "nota_final_c", "pos": Vector3(-3.2, 0.1, -14.5), "trigger": "final_c_note"},
-        {"id": "d_expediente_lucia", "kind": "doc", "doc": "expediente_lucia", "pos": Vector3(4.4, 0.1, -19.4)},
+        {"id": "baul_vest", "kind": "baul", "pos": Vector3(-4.2, 0, 2.6), "rot": 90, "radius": 1.8},
+        {"id": "baul_enf", "kind": "baul", "pos": Vector3(7.2, 0, -14.2), "rot": 90, "radius": 1.8},
+        {"id": "baul_h13", "kind": "baul", "pos": Vector3(-6.8, 0, -10.2), "rot": 90, "radius": 1.8},
+        {"id": "baul_pas", "kind": "baul", "pos": Vector3(0.4, 0, -17.4), "rot": 90, "radius": 1.8},
+    ]
+
+
+# Archivistas de la Biblioteca. "face" = hacia dónde miran en el plano (x, z): 90 = hacia la puerta, 270 = hacia el fondo, 180 = hacia el oeste.
+# "half" = medio ancho de su cono (grados); "sight" = alcance (m); "sweep" = cuánto barre la cabeza a cada lado.
+static func archivistas() -> Array:
+    return [
+        {"id": "arch_fondo", "room": "biblioteca", "pos": Vector3(0, 0, -29.0), "face": 270.0, "half": 25.0, "sight": 4.0, "sweep": 15.0},
+        {"id": "arch_pasillo", "room": "biblioteca", "pos": Vector3(4.3, 0, -25.75), "face": 180.0, "half": 18.0, "sight": 10.0, "sweep": 15.0},
     ]
 
 

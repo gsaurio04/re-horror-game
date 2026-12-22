@@ -42,6 +42,11 @@ var opened: bool = false
 var cull_t: float = 0.0
 var door_pivot: Node3D
 var lid_pivot: Node3D
+var home: Vector3 = Vector3.ZERO
+var slide: Vector3 = Vector3.ZERO
+var pushed: bool = false
+var moving: bool = false
+var panel: Node3D
 var led_mat: StandardMaterial3D
 var halo: MeshInstance3D
 var glow_light: OmniLight3D
@@ -72,6 +77,8 @@ func setup(def: Dictionary, w: Node3D) -> void:
 		"doc": _build_doc()
 		"safe": _build_safe(def)
 		"baul": _build_chest(def)
+		"shelf": _build_shelf(def)
+		"book": _build_book(def)
 
 
 func _glow(col: Color) -> void:
@@ -387,6 +394,115 @@ func _build_chest(def: Dictionary) -> void:
 		(halo.mesh as QuadMesh).size = Vector2(0.9, 0.9)
 
 
+# Estantería móvil (Biblioteca): corre sobre raíles. Cada empujón la lleva de su sitio a `slide` y otro la devuelve.
+# Su colisión y su sombra cambian de sitio con ella, así que tapa (o deja ver) a los Archivistas.
+func _build_shelf(def: Dictionary) -> void:
+	home = position
+	slide = def.get("slide", Vector3(2.2, 0, 0))
+	rotation_degrees.y = float(def.get("rot", 0))
+	add_child(Assets.model("estante_de_libros"))
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.56, 2.2, 0.55)
+	cs.shape = bs
+	cs.position = Vector3(0, 1.1, 0)
+	sb.add_child(cs)
+	add_child(sb)
+	pushed = Game.flag("shelf:" + id)
+	if pushed:
+		position = home + slide
+	_add_halo(Color(0.9, 0.8, 0.5))
+	halo.position = Vector3(0, 1.2, 0.5)
+	(halo.mesh as QuadMesh).size = Vector2(0.7, 0.7)
+
+
+func _use_shelf(_p: Node3D) -> void:
+	if moving:
+		return
+	moving = true
+	pushed = not pushed
+	Game.flags["shelf:" + id] = pushed
+	if not Game.flag("shelf_hint"):
+		Game.flags["shelf_hint"] = true
+		Game.msg("La estantería corre sobre raíles. Se desliza con un chirrido.")
+	Game.sfx("door_slam", -10.0, 0.55)
+	var tw := create_tween()
+	tw.tween_property(self, "position", home + (slide if pushed else Vector3.ZERO), 1.4).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	moving = false
+
+
+# Libro de lomo rojo sobre un panel de estantería que oculta el pasadizo. Al tirar de él el panel se desliza,
+# se ve la abertura y la demo termina (world._start_ending).
+func _build_book(def: Dictionary) -> void:
+	slide = def.get("slide", Vector3(0, 0, 1.6))
+	opened = Game.flag("library_open")
+	panel = Node3D.new()
+	panel.position = Vector3(-0.15, 0, -0.7)   # ligeramente hundido en la pared: al deslizarse no roza a Lucía
+	add_child(panel)
+	var holder := Node3D.new()
+	holder.rotation_degrees.y = float(def.get("rot", 90))
+	holder.add_child(Assets.model("estante_de_libros"))
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1
+	sb.collision_mask = 0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.56, 2.2, 0.55)
+	cs.shape = bs
+	cs.position = Vector3(0, 1.1, 0)
+	sb.add_child(cs)
+	holder.add_child(sb)
+	panel.add_child(holder)
+	var book := _box_mesh(Vector3(0.07, 0.3, 0.22), Color(0.55, 0.05, 0.05))
+	book.position = Vector3(0.33, 1.05, 0.5)
+	panel.add_child(book)
+	# la abertura del pasadizo, detrás del panel (negro)
+	var gap := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1.5, 2.3)
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.albedo_color = Color(0.0, 0.0, 0.0)
+	q.material = gm
+	gap.mesh = q
+	gap.position = Vector3(-0.19, 1.15, -0.7)
+	gap.rotation_degrees.y = 90.0
+	add_child(gap)
+	if opened:
+		panel.position += slide
+		consumed = true
+		remove_from_group("interactable")
+	else:
+		_add_halo(Color(1.0, 0.25, 0.2))
+		halo.position = Vector3(0.45, 1.1, -0.15)
+		(halo.mesh as QuadMesh).size = Vector2(0.8, 0.8)
+
+
+func _use_book(p: Node3D) -> void:
+	if opened:
+		return
+	opened = true
+	consumed = true
+	remove_from_group("interactable")
+	p.locked = true
+	if halo != null:
+		halo.queue_free()
+		halo = null
+	Game.flags["library_open"] = true
+	Game.msg("Tiras del libro. Algo cede dentro de la pared...")
+	Game.sfx("door_slam", -6.0, 0.5)
+	var tw := create_tween()
+	tw.tween_property(panel, "position", panel.position + slide, 1.8).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	await get_tree().create_timer(0.6).timeout
+	if world != null and is_instance_valid(world):
+		world._start_ending()
+
+
 func _spawn_safe_rewards() -> void:
 	var list: Array = Data.safe_rewards().get(id, [])
 	for rw in list:
@@ -478,6 +594,9 @@ func _process(delta: float) -> void:
 	if kind == "baul":
 		_process_chest(delta)
 		return
+	if kind == "book":
+		_process_safe(delta)
+		return
 	cull_t -= delta
 	if cull_t <= 0.0:
 		cull_t = 0.5
@@ -512,6 +631,10 @@ func get_prompt() -> String:
 			return "Examinar caja fuerte"
 		"baul":
 			return "Examinar baúl"
+		"shelf":
+			return "Empujar estantería"
+		"book":
+			return "Examinar el libro de lomo rojo"
 		"save":
 			return "Grabadora (cintas: %d)" % Game.tapes
 		"piano":
@@ -536,6 +659,9 @@ func interact(p: Node3D) -> void:
 		"save": Game.ui_request.emit("save")
 		"piano": _use_piano(p)
 		"safe": _use_safe(p)
+		"baul": _use_chest(p)
+		"shelf": _use_shelf(p)
+		"book": _use_book(p)
 
 
 func _finish() -> void:
